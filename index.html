@@ -1,710 +1,243 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Mi Despensa - Menú y cantidades</title>
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Fuente Inter -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <!-- Phosphor Icons -->
-    <script src="https://unpkg.com/@phosphor-icons/web"></script>
-
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
-                    }
-                }
-            }
-        }
-    </script>
-
-    <style>
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(4px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-        .animate-row {
-            animation: fadeIn 0.2s ease-out forwards;
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mi Despensa - Menú y cantidades</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/@phosphor-icons/web"></script>
+<script>
+tailwind.config={theme:{extend:{fontFamily:{sans:['Inter','sans-serif']}}}};
+</script>
+<style>
+@keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+.animate-row{animation:fadeIn .2s ease-out forwards}
+</style>
 </head>
 <body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col items-center py-8 px-4 sm:py-14 selection:bg-emerald-100 selection:text-emerald-900">
+<main class="w-full max-w-lg bg-white rounded-3xl shadow-sm border border-slate-200/80 overflow-hidden">
+<header class="px-6 pt-7 pb-5 border-b border-slate-100">
+<div class="flex items-center justify-between gap-3">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-2xl bg-emerald-500 text-white flex items-center justify-center shadow-xs"><i class="ph-fill ph-basket text-xl"></i></div>
+<div><h1 class="text-xl font-bold text-slate-900 tracking-tight leading-tight">Mi Despensa</h1><p id="status-counter" class="text-xs font-medium text-slate-500 mt-0.5">0 disponibles · 0 gastados</p></div>
+</div>
+<div class="flex items-center gap-1.5">
+<button type="button" onclick="copyShareLink()" title="Copiar enlace para compartir y sincronizar en tiempo real" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-50 hover:bg-emerald-50 border border-slate-200/80 hover:border-emerald-200 text-xs font-medium text-slate-600 hover:text-emerald-700 transition cursor-pointer">
+<span id="sync-dot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span><span id="pantry-code-label" class="font-mono font-semibold tracking-wider">----</span><i class="ph ph-share-network text-xs opacity-70"></i>
+</button>
+<button type="button" onclick="openRoomModal()" title="Cambiar o unir a otra despensa" aria-label="Cambiar despensa" class="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition cursor-pointer"><i class="ph ph-devices text-base"></i></button>
+</div>
+</div>
+<div id="toast-banner" class="hidden mt-3 px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200/70 text-emerald-700 text-xs font-medium flex items-center justify-between"><span id="toast-message">Enlace copiado al portapapeles</span><i class="ph-bold ph-check text-xs"></i></div>
+<form id="add-form" class="mt-5 flex gap-2">
+<input type="text" id="food-input" required autocomplete="off" placeholder="Añadir alimento..." class="flex-1 px-4 py-3 bg-slate-50 border border-slate-200 rounded-2xl text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/40 focus:border-emerald-500 focus:bg-white transition">
+<input type="number" id="food-quantity" min="0.01" step="any" value="1" aria-label="Cantidad" title="Cantidad" class="w-16 px-2 py-3 bg-slate-50 border border-slate-200 rounded-2xl text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/40">
+<select id="food-unit" aria-label="Unidad" title="Unidad" class="w-20 px-1 py-3 bg-slate-50 border border-slate-200 rounded-2xl text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/40">
+<option value="ud">ud.</option><option value="g">g</option><option value="kg">kg</option><option value="ml">ml</option><option value="L">L</option><option value="unidad">unidad</option>
+</select>
+<button type="submit" class="px-4 py-3 bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white text-sm font-semibold rounded-2xl transition shadow-xs flex items-center gap-1.5 shrink-0 cursor-pointer"><i class="ph-bold ph-plus text-base"></i><span>Añadir</span></button>
+</form>
+</header>
+<section class="divide-y divide-slate-100" id="food-list" aria-label="Listado de alimentos"></section>
+<section class="px-6 py-5 border-t border-slate-100" id="menu-section">
+<div class="flex items-center justify-between gap-3 mb-3">
+<div><h2 class="text-base font-bold text-slate-900">Mi menú</h2><p class="text-xs text-slate-500">Comidas registradas e ingredientes utilizados</p></div>
+<button type="button" onclick="openMealModal()" class="px-3 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-xl transition inline-flex items-center gap-1.5"><i class="ph-bold ph-plus"></i> Registrar comida</button>
+</div>
+<div id="menu-list" class="space-y-3"><p class="text-xs text-slate-400">Todavía no hay comidas registradas.</p></div>
+</section>
+<div id="meal-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-[2px] flex items-center justify-center p-4">
+<div class="bg-white w-full max-w-md max-h-[90vh] overflow-y-auto rounded-3xl shadow-xl border border-slate-200 p-6">
+<div class="flex items-center justify-between mb-4"><h2 class="text-base font-bold text-slate-900">Registrar comida</h2><button type="button" onclick="closeMealModal()" class="p-2 text-slate-400 hover:bg-slate-100 rounded-xl"><i class="ph ph-x"></i></button></div>
+<form id="meal-form" class="space-y-3">
+<div><label class="block text-xs font-medium text-slate-700 mb-1" for="meal-name">Nombre del plato</label><input id="meal-name" required maxlength="80" placeholder="Ej. Arroz con pollo" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm"></div>
+<div class="grid grid-cols-2 gap-3"><div><label class="block text-xs font-medium text-slate-700 mb-1" for="meal-date">Fecha</label><input id="meal-date" type="date" required class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm"></div><div><label class="block text-xs font-medium text-slate-700 mb-1" for="meal-type">Tipo</label><select id="meal-type" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm"><option value="Comida">Comida</option><option value="Cena">Cena</option><option value="Desayuno">Desayuno</option><option value="Otro">Otro</option></select></div></div>
+<div><div class="flex items-center justify-between mb-2"><label class="block text-xs font-semibold text-slate-700">Ingredientes de tu despensa</label><span class="text-[11px] text-slate-400">Indica cuánto utilizas</span></div><div id="meal-ingredients" class="space-y-2 max-h-56 overflow-y-auto rounded-xl border border-slate-100 p-2"><p class="text-xs text-slate-400">No hay alimentos disponibles.</p></div></div>
+<p class="text-[11px] text-slate-500">Al confirmar, se descontarán las cantidades indicadas. Si un alimento llega a cero, quedará marcado como gastado. La operación se sincroniza con tus otros dispositivos.</p>
+<div class="flex justify-end gap-2 pt-2"><button type="button" onclick="closeMealModal()" class="px-4 py-2 text-xs font-semibold text-slate-600 rounded-xl hover:bg-slate-100">Cancelar</button><button type="submit" class="px-4 py-2 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-xl">Guardar comida y descontar</button></div>
+</form>
+</div></div>
+<div id="empty-state" class="hidden py-14 px-6 text-center"><div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center text-2xl mx-auto mb-3"><i class="ph ph-list-checks"></i></div><p class="text-sm font-medium text-slate-700">No hay alimentos en tu lista</p><p class="text-xs text-slate-400 mt-1">Escribe arriba cualquier producto para empezar.</p></div>
+<footer id="list-footer" class="px-6 py-3.5 bg-slate-50/80 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs">
+<button id="uncheck-all-btn" onclick="uncheckAll()" class="text-slate-600 hover:text-emerald-700 font-medium py-1.5 px-2.5 rounded-xl hover:bg-emerald-50 transition inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-40 disabled:pointer-events-none"><i class="ph ph-arrow-counter-clockwise text-sm"></i><span>Desmarcar todos</span></button>
+<button id="clear-depleted-btn" onclick="clearDepleted()" class="text-slate-500 hover:text-rose-600 font-medium py-1.5 px-2.5 rounded-xl hover:bg-rose-50 transition inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-40 disabled:pointer-events-none"><i class="ph ph-trash text-sm"></i><span>Borrar gastados</span></button>
+</footer>
+</main>
+<div id="room-modal" class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-[2px] flex items-center justify-center p-4">
+<div class="bg-white w-full max-w-sm rounded-3xl shadow-xl border border-slate-200 p-6 animate-row">
+<div class="flex items-center justify-between mb-3"><h2 class="text-base font-bold text-slate-900">Sincronizar dispositivos</h2><button type="button" onclick="closeRoomModal()" class="p-1.5 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-100 cursor-pointer"><i class="ph ph-x text-base"></i></button></div>
+<p class="text-xs text-slate-500 leading-relaxed mb-4">Comparte el enlace de tu despensa. Los cambios aparecerán al instante en los dispositivos conectados.</p>
+<form id="room-form" class="space-y-3"><div><label for="room-input" class="block text-xs font-medium text-slate-700 mb-1">Enlace o código de despensa</label><input type="text" id="room-input" required placeholder="Pega el enlace completo de la despensa..." class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-2xl text-xs font-mono text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/40 focus:border-emerald-500 focus:bg-white"></div>
+<div class="flex items-center justify-between gap-2 pt-1"><button type="button" onclick="createFreshPantry()" class="px-3 py-2 rounded-xl text-xs font-medium text-slate-600 hover:bg-slate-100 transition cursor-pointer">Nueva despensa</button><div class="flex items-center gap-2"><button type="button" onclick="copyShareLink()" class="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-xl transition cursor-pointer">Copiar enlace</button><button type="submit" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-xl transition cursor-pointer">Conectar</button></div></div></form>
+</div></div>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script>
+const FIREBASE_CONFIG={
+apiKey:"AIzaSyB5T-mnwyzkKbIdQoyQKISVHU1ERKNYYDw",
+authDomain:"mi-despensa-sincronizada.firebaseapp.com",
+databaseURL:"https://mi-despensa-sincronizada-default-rtdb.europe-west1.firebasedatabase.app",
+projectId:"mi-despensa-sincronizada",
+storageBucket:"mi-despensa-sincronizada.firebasestorage.app",
+messagingSenderId:"201237124294",
+appId:"1:201237124294:web:8611fa03849acabc1cf3c7"
+};
+const STORAGE_SESSION_KEY='mi_despensa_session_v3',STORAGE_ITEMS_PREFIX='mi_despensa_items_v3_';
+const DEFAULT_ITEMS=[
+{id:'init-1',name:'Leche',depleted:false,createdAt:10006,updatedAt:10006},
+{id:'init-2',name:'Huevos',depleted:false,createdAt:10005,updatedAt:10005},
+{id:'init-3',name:'Pan de molde',depleted:false,createdAt:10004,updatedAt:10004},
+{id:'init-4',name:'Tomates',depleted:false,createdAt:10003,updatedAt:10003},
+{id:'init-5',name:'Arroz',depleted:true,createdAt:10002,updatedAt:10002},
+{id:'init-6',name:'Aceite de oliva',depleted:true,createdAt:10001,updatedAt:10001}
+];
+let session={code:'',blobId:''},items=[],baseItems=[],cloudRecords={},menus={},lastUpdatedAt=0,isWriting=false,pendingPush=false,pantryRef=null,realtimeListener=null,databaseReady=false;
+function firebaseConfigured(){return FIREBASE_CONFIG.apiKey!=='TU_API_KEY'&&FIREBASE_CONFIG.projectId!=='TU_PROYECTO'&&FIREBASE_CONFIG.appId!=='TU_APP_ID'&&!FIREBASE_CONFIG.databaseURL.includes('TU_PROYECTO')}
+async function initializeFirebase(){
+if(!firebaseConfigured()){setSyncStatus('offline','Falta configurar Firebase');showToast('Falta la configuración de Firebase');return false}
+try{if(!firebase.apps.length)firebase.initializeApp(FIREBASE_CONFIG);if(!firebase.auth().currentUser)await firebase.auth().signInAnonymously();pantryRef=firebase.database().ref('pantries');databaseReady=true;return true}
+catch(error){console.error('No se pudo iniciar Firebase:',error);let message='No se pudo conectar con Firebase';if(error&&error.code==='auth/operation-not-allowed')message='Activa el acceso anónimo en Firebase Authentication';else if(error&&error.code==='auth/unauthorized-domain')message='Este dominio no está autorizado en Firebase Authentication. Añádelo en Dominios autorizados o prueba desde Firebase Hosting.';else if(error&&error.code)message+=' ('+error.code+')';setSyncStatus('offline',message);showToast(message);return false}
+}
+function generateRandomCode(){const chars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let suffix='';for(let i=0;i<4;i++)suffix+=chars.charAt(Math.floor(Math.random()*chars.length));return'DESP-'+suffix}
+function generateRoomId(){const bytes=new Uint8Array(24);if(window.crypto&&window.crypto.getRandomValues)window.crypto.getRandomValues(bytes);else for(let i=0;i<bytes.length;i++)bytes[i]=Math.floor(Math.random()*256);return Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('')}
+function sanitizeCode(raw){return String(raw||'').trim().toUpperCase().replace(/[^A-Z0-9-_]/g,'').slice(0,20)}
+function sanitizeBlobId(raw){return String(raw||'').trim().replace(/[^a-fA-F0-9-]/g,'').slice(0,64)}
+function updateUrlParams(code,blobId){try{const url=new URL(window.location.href);if(code)url.searchParams.set('despensa',code);if(blobId)url.searchParams.set('id',blobId);else url.searchParams.delete('id');window.history.replaceState({},'',url.toString())}catch(e){}}
+function saveSession(nextSession){session={code:sanitizeCode(nextSession.code)||generateRandomCode(),blobId:sanitizeBlobId(nextSession.blobId)};try{localStorage.setItem(STORAGE_SESSION_KEY,JSON.stringify(session))}catch(e){}updateUrlParams(session.code,session.blobId);document.getElementById('pantry-code-label').textContent=session.code}
+function resolveInitialSession(){
+try{const params=new URLSearchParams(window.location.search),urlCode=sanitizeCode(params.get('despensa')),urlBlob=sanitizeBlobId(params.get('id'));if(urlCode.length>=3||urlBlob.length>=8){const resolved={code:urlCode.length>=3?urlCode:generateRandomCode(),blobId:urlBlob};saveSession(resolved);return resolved}}catch(e){}
+try{const raw=localStorage.getItem(STORAGE_SESSION_KEY);if(raw){const parsed=JSON.parse(raw);if(parsed&&parsed.code){const resolved={code:sanitizeCode(parsed.code),blobId:sanitizeBlobId(parsed.blobId)};saveSession(resolved);return resolved}}}catch(e){}
+const fresh={code:generateRandomCode(),blobId:generateRoomId()};saveSession(fresh);return fresh
+}
+function getStorageKey(){return STORAGE_ITEMS_PREFIX+(session.blobId||session.code)}
+function loadLocalState(){try{const raw=localStorage.getItem(getStorageKey());if(raw){const parsed=JSON.parse(raw);if(parsed&&Array.isArray(parsed.items)){lastUpdatedAt=Number(parsed.updatedAt)||0;baseItems=parsed.items.map(x=>({...x}));return parsed.items}}}catch(e){}if(session.blobId){lastUpdatedAt=0;return[]}const seeded=DEFAULT_ITEMS.map(item=>({...item,quantity:1,unit:'ud'}));lastUpdatedAt=Date.now();saveLocalState(seeded,lastUpdatedAt);return seeded}
+function saveLocalState(list,timestamp=Date.now()){lastUpdatedAt=timestamp;try{localStorage.setItem(getStorageKey(),JSON.stringify({updatedAt:lastUpdatedAt,items:list}))}catch(e){}}
+function setSyncStatus(status,customTitle){const dot=document.getElementById('sync-dot');if(!dot)return;dot.className='w-2 h-2 rounded-full transition-colors ';if(status==='synced'){dot.className+='bg-emerald-500';dot.title=customTitle||'Sincronizado en tiempo real'}else if(status==='syncing'){dot.className+='bg-amber-400 animate-pulse';dot.title=customTitle||'Sincronizando...'}else{dot.className+='bg-rose-400';dot.title=customTitle||'Sin conexión o Firebase sin configurar'}}
+function showToast(msg){const banner=document.getElementById('toast-banner'),text=document.getElementById('toast-message');if(!banner||!text)return;text.textContent=msg;banner.classList.remove('hidden');clearTimeout(window._toastTimer);window._toastTimer=setTimeout(()=>banner.classList.add('hidden'),2800)}
+function escapeHTML(str){const div=document.createElement('div');div.textContent=str;return div.innerHTML}
+function formatQuantity(value){return Number(value).toLocaleString('es-ES',{maximumFractionDigits:3})}
+function unitLabel(unit){return unit||'ud'}
+function recordsToItems(records){return Object.values(records||{}).filter(r=>r&&!r.deleted&&r.id&&r.name).map(r=>({id:r.id,name:r.name,quantity:Number.isFinite(Number(r.quantity))?Number(r.quantity):1,unit:r.unit||'ud',depleted:!!r.depleted,createdAt:Number(r.createdAt)||0,updatedAt:Number(r.updatedAt)||0}))}
+function render(){
+const listEl=document.getElementById('food-list'),emptyEl=document.getElementById('empty-state'),counterEl=document.getElementById('status-counter'),uncheckBtn=document.getElementById('uncheck-all-btn'),clearBtn=document.getElementById('clear-depleted-btn');if(!listEl)return;
+const available=items.filter(i=>!i.depleted).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0)),depleted=items.filter(i=>i.depleted).sort((a,b)=>(b.updatedAt||b.createdAt||0)-(a.updatedAt||a.createdAt||0)),sortedItems=[...available,...depleted];
+counterEl.textContent=`${available.length} ${available.length===1?'disponible':'disponibles'} · ${depleted.length} ${depleted.length===1?'gastado':'gastados'}`;uncheckBtn.disabled=depleted.length===0;clearBtn.disabled=depleted.length===0;
+if(!sortedItems.length){listEl.innerHTML='';emptyEl.classList.remove('hidden');renderMenus();return}emptyEl.classList.add('hidden');
+listEl.innerHTML=sortedItems.map(item=>{const isDepleted=Boolean(item.depleted),safeId=escapeHTML(String(item.id)),safeName=escapeHTML(String(item.name));return `<div class="animate-row group flex items-center justify-between gap-3 px-6 py-3.5 transition-colors ${isDepleted?'bg-slate-50/60':'hover:bg-slate-50/80'}">
+<button type="button" onclick="toggleItem('${safeId}')" aria-pressed="${isDepleted}" class="flex items-center gap-3 flex-1 min-w-0 text-left cursor-pointer focus:outline-none"><span class="w-6 h-6 rounded-full border-2 flex items-center justify-center shrink-0 transition-all ${isDepleted?'bg-emerald-500 border-emerald-500 text-white':'border-slate-300 group-hover:border-emerald-500 bg-white text-transparent'}"><i class="ph-bold ph-check text-xs"></i></span><span class="min-w-0"><span class="block text-sm sm:text-base font-medium truncate transition-all ${isDepleted?'line-through text-slate-400 opacity-75':'text-slate-800'}">${safeName}</span><span class="block text-[11px] text-slate-500">${formatQuantity(item.quantity??1)} ${escapeHTML(item.unit||'ud')}</span></span></button>
+<button type="button" onclick="editQuantity('${safeId}')" title="Editar cantidad" aria-label="Editar cantidad de ${safeName}" class="p-2 rounded-xl text-slate-400 hover:text-blue-600 hover:bg-blue-50 transition shrink-0"><i class="ph ph-pencil-simple text-base"></i></button>
+<button type="button" onclick="deleteItem('${safeId}')" title="Eliminar alimento" aria-label="Eliminar ${safeName}" class="p-2 rounded-xl text-slate-300 hover:text-rose-500 hover:bg-rose-50 transition shrink-0 cursor-pointer"><i class="ph ph-trash text-base"></i></button></div>`}).join('');renderMenus()
+}
+function editQuantity(id){const item=items.find(x=>x.id===id);if(!item)return;const raw=prompt(`Nueva cantidad de ${item.name} (${unitLabel(item.unit)}):`,String(item.quantity));if(raw===null)return;const value=Number(String(raw).replace(',','.'));if(!Number.isFinite(value)||value<0){showToast('Introduce una cantidad válida (cero o más)');return}const nextUnit=prompt('Unidad: ud, g, kg, ml o L',item.unit||'ud');if(nextUnit===null)return;const unit=nextUnit.trim();if(!['ud','unidad','g','kg','ml','L'].includes(unit)){showToast('Unidad no válida. Usa ud, g, kg, ml o L.');return}item.quantity=value;item.unit=unit;item.depleted=value===0;item.updatedAt=Date.now();commitChange()}
 
-    <!-- Contenedor Principal Centrado -->
-    <main class="w-full max-w-lg bg-white rounded-3xl shadow-sm border border-slate-200/80 overflow-hidden">
-
-        <!-- Cabecera Limpia -->
-        <header class="px-6 pt-7 pb-5 border-b border-slate-100">
-            <div class="flex items-center justify-between gap-3">
-                <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-2xl bg-emerald-500 text-white flex items-center justify-center shadow-xs">
-                        <i class="ph-fill ph-basket text-xl"></i>
-                    </div>
-                    <div>
-                        <h1 class="text-xl font-bold text-slate-900 tracking-tight leading-tight">Mi Despensa</h1>
-                        <p id="status-counter" class="text-xs font-medium text-slate-500 mt-0.5">0 disponibles · 0 gastados</p>
-                    </div>
-                </div>
-
-                <!-- Estado de Sincronización y Código de Despensa -->
-                <div class="flex items-center gap-1.5">
-                    <button
-                        type="button"
-                        onclick="copyShareLink()"
-                        title="Copiar enlace para compartir y sincronizar en tiempo real"
-                        class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-50 hover:bg-emerald-50 border border-slate-200/80 hover:border-emerald-200 text-xs font-medium text-slate-600 hover:text-emerald-700 transition cursor-pointer"
-                    >
-                        <span id="sync-dot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
-                        <span id="pantry-code-label" class="font-mono font-semibold tracking-wider">----</span>
-                        <i class="ph ph-share-network text-xs opacity-70"></i>
-                    </button>
-                    <button
-                        type="button"
-                        onclick="openRoomModal()"
-                        title="Cambiar o unir a otra despensa"
-                        aria-label="Cambiar despensa"
-                        class="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition cursor-pointer"
-                    >
-                        <i class="ph ph-devices text-base"></i>
-                    </button>
-                </div>
-            </div>
-
-            <!-- Aviso discreto de copiado/estado -->
-            <div id="toast-banner" class="hidden mt-3 px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200/70 text-emerald-700 text-xs font-medium flex items-center justify-between">
-                <span id="toast-message">Enlace copiado al portapapeles</span>
-                <i class="ph-bold ph-check text-xs"></i>
-            </div>
-
-            <!-- Campo Único para Añadir Alimento -->
-            <form id="add-form" class="mt-5 flex gap-2">
-                <input
-                    type="text"
-                    id="food-input"
-                    required
-                    autocomplete="off"
-                    placeholder="Añadir alimento..."
-                    class="flex-1 px-4 py-3 bg-slate-50 border border-slate-200 rounded-2xl text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/40 focus:border-emerald-500 focus:bg-white transition"
-                >
-                <input type="number" id="food-quantity" min="0.01" step="any" value="1" aria-label="Cantidad" title="Cantidad" class="w-16 px-2 py-3 bg-slate-50 border border-slate-200 rounded-2xl text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/40">
-                <select id="food-unit" aria-label="Unidad" title="Unidad" class="w-20 px-1 py-3 bg-slate-50 border border-slate-200 rounded-2xl text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/40">
-                    <option value="ud">ud.</option><option value="g">g</option><option value="kg">kg</option><option value="ml">ml</option><option value="L">L</option><option value="unidad">unidad</option>
-                </select>
-                <button
-                    type="submit"
-                    class="px-4 py-3 bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white text-sm font-semibold rounded-2xl transition shadow-xs flex items-center gap-1.5 shrink-0 cursor-pointer"
-                >
-                    <i class="ph-bold ph-plus text-base"></i>
-                    <span>Añadir</span>
-                </button>
-            </form>
-        </header>
-
-        <!-- Listado Único de Alimentos -->
-        <section class="divide-y divide-slate-100" id="food-list" aria-label="Listado de alimentos">
-            <!-- Filas renderizadas dinámicamente -->
-        </section>
-
-        <!-- Menú e historial de comidas -->
-        <section class="px-6 py-5 border-t border-slate-100" id="menu-section">
-            <div class="flex items-center justify-between gap-3 mb-3">
-                <div><h2 class="text-base font-bold text-slate-900">Mi menú</h2><p class="text-xs text-slate-500">Comidas registradas e ingredientes utilizados</p></div>
-                <button type="button" onclick="openMealModal()" class="px-3 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-xl transition inline-flex items-center gap-1.5"><i class="ph-bold ph-plus"></i> Registrar comida</button>
-            </div>
-            <div id="menu-list" class="space-y-3"><p class="text-xs text-slate-400">Todavía no hay comidas registradas.</p></div>
-        </section>
-
-        <!-- Modal para registrar una comida -->
-        <div id="meal-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-[2px] flex items-center justify-center p-4">
-            <div class="bg-white w-full max-w-md max-h-[90vh] overflow-y-auto rounded-3xl shadow-xl border border-slate-200 p-6">
-                <div class="flex items-center justify-between mb-4"><h2 class="text-base font-bold text-slate-900">Registrar comida</h2><button type="button" onclick="closeMealModal()" class="p-2 text-slate-400 hover:bg-slate-100 rounded-xl"><i class="ph ph-x"></i></button></div>
-                <form id="meal-form" class="space-y-3">
-                    <div><label class="block text-xs font-medium text-slate-700 mb-1" for="meal-name">Nombre del plato</label><input id="meal-name" required maxlength="80" placeholder="Ej. Arroz con pollo" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm"></div>
-                    <div class="grid grid-cols-2 gap-3"><div><label class="block text-xs font-medium text-slate-700 mb-1" for="meal-date">Fecha</label><input id="meal-date" type="date" required class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm"></div><div><label class="block text-xs font-medium text-slate-700 mb-1" for="meal-type">Tipo</label><select id="meal-type" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm"><option value="Comida">Comida</option><option value="Cena">Cena</option><option value="Desayuno">Desayuno</option><option value="Otro">Otro</option></select></div></div>
-                    <div><div class="flex items-center justify-between mb-2"><label class="block text-xs font-semibold text-slate-700">Ingredientes de tu despensa</label><span class="text-[11px] text-slate-400">Indica cuánto utilizas</span></div><div id="meal-ingredients" class="space-y-2 max-h-56 overflow-y-auto rounded-xl border border-slate-100 p-2"><p class="text-xs text-slate-400">No hay alimentos disponibles.</p></div></div>
-                    <p class="text-[11px] text-slate-500">Al confirmar, se descontarán las cantidades indicadas. Si un alimento llega a cero, quedará marcado como gastado. La operación se sincroniza con tus otros dispositivos.</p>
-                    <div class="flex justify-end gap-2 pt-2"><button type="button" onclick="closeMealModal()" class="px-4 py-2 text-xs font-semibold text-slate-600 rounded-xl hover:bg-slate-100">Cancelar</button><button type="submit" class="px-4 py-2 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-xl">Guardar comida y descontar</button></div>
-                </form>
-            </div>
-        </div>
-
-        <!-- Estado Vacío -->
-        <div id="empty-state" class="hidden py-14 px-6 text-center">
-            <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center text-2xl mx-auto mb-3">
-                <i class="ph ph-list-checks"></i>
-            </div>
-            <p class="text-sm font-medium text-slate-700">No hay alimentos en tu lista</p>
-            <p class="text-xs text-slate-400 mt-1">Escribe arriba cualquier producto para empezar.</p>
-        </div>
-
-        <!-- Pie con Acciones Rápidas -->
-        <footer id="list-footer" class="px-6 py-3.5 bg-slate-50/80 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs">
-            <button
-                id="uncheck-all-btn"
-                onclick="uncheckAll()"
-                class="text-slate-600 hover:text-emerald-700 font-medium py-1.5 px-2.5 rounded-xl hover:bg-emerald-50 transition inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-40 disabled:pointer-events-none"
-            >
-                <i class="ph ph-arrow-counter-clockwise text-sm"></i>
-                <span>Desmarcar todos</span>
-            </button>
-
-            <button
-                id="clear-depleted-btn"
-                onclick="clearDepleted()"
-                class="text-slate-500 hover:text-rose-600 font-medium py-1.5 px-2.5 rounded-xl hover:bg-rose-50 transition inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-40 disabled:pointer-events-none"
-            >
-                <i class="ph ph-trash text-sm"></i>
-                <span>Borrar gastados</span>
-            </button>
-        </footer>
-    </main>
-
-    <!-- Modal Sencillo para Conectar Otro Dispositivo -->
-    <div id="room-modal" class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-[2px] flex items-center justify-center p-4">
-        <div class="bg-white w-full max-w-sm rounded-3xl shadow-xl border border-slate-200 p-6 animate-row">
-            <div class="flex items-center justify-between mb-3">
-                <h2 class="text-base font-bold text-slate-900">Sincronizar dispositivos</h2>
-                <button type="button" onclick="closeRoomModal()" class="p-1.5 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-100 cursor-pointer">
-                    <i class="ph ph-x text-base"></i>
-                </button>
-            </div>
-            <p class="text-xs text-slate-500 leading-relaxed mb-4">
-                Comparte el enlace de tu despensa. Los cambios aparecerán al instante en los dispositivos conectados.
-            </p>
-
-            <form id="room-form" class="space-y-3">
-                <div>
-                    <label for="room-input" class="block text-xs font-medium text-slate-700 mb-1">Enlace o código de despensa</label>
-                    <input
-                        type="text"
-                        id="room-input"
-                        required
-                        placeholder="Pega el enlace completo de la despensa..."
-                        class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-2xl text-xs font-mono text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/40 focus:border-emerald-500 focus:bg-white"
-                    >
-                </div>
-                <div class="flex items-center justify-between gap-2 pt-1">
-                    <button
-                        type="button"
-                        onclick="createFreshPantry()"
-                        class="px-3 py-2 rounded-xl text-xs font-medium text-slate-600 hover:bg-slate-100 transition cursor-pointer"
-                    >
-                        Nueva despensa
-                    </button>
-                    <div class="flex items-center gap-2">
-                        <button
-                            type="button"
-                            onclick="copyShareLink()"
-                            class="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-xl transition cursor-pointer"
-                        >
-                            Copiar enlace
-                        </button>
-                        <button
-                            type="submit"
-                            class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-xl transition cursor-pointer"
-                        >
-                            Conectar
-                        </button>
-                    </div>
-                </div>
-            </form>
-        </div>
-    </div>
-
-    <!-- Firebase Realtime Database: sincronización instantánea entre dispositivos -->
-    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
-
-    <script>
-        // ==========================================
-        // CONFIGURACIÓN FIREBASE (proyecto del usuario)
-        // ==========================================
-        const FIREBASE_CONFIG = {
-            apiKey: "AIzaSyB5T-mnwyzkKbIdQoyQKISVHU1ERKNYYDw",
-            authDomain: "mi-despensa-sincronizada.firebaseapp.com",
-            databaseURL: "https://mi-despensa-sincronizada-default-rtdb.europe-west1.firebasedatabase.app",
-            projectId: "mi-despensa-sincronizada",
-            storageBucket: "mi-despensa-sincronizada.firebasestorage.app",
-            messagingSenderId: "201237124294",
-            appId: "1:201237124294:web:8611fa03849acabc1cf3c7"
-        };
-
-        // ==========================================
-        // 1. ESTADO Y CONFIGURACIÓN
-        // ==========================================
-        const STORAGE_SESSION_KEY = 'mi_despensa_session_v3';
-        const STORAGE_ITEMS_PREFIX = 'mi_despensa_items_v3_';
-        const DEFAULT_ITEMS = [
-            { id: 'init-1', name: 'Leche', depleted: false, createdAt: 10006, updatedAt: 10006 },
-            { id: 'init-2', name: 'Huevos', depleted: false, createdAt: 10005, updatedAt: 10005 },
-            { id: 'init-3', name: 'Pan de molde', depleted: false, createdAt: 10004, updatedAt: 10004 },
-            { id: 'init-4', name: 'Tomates', depleted: false, createdAt: 10003, updatedAt: 10003 },
-            { id: 'init-5', name: 'Arroz', depleted: true, createdAt: 10002, updatedAt: 10002 },
-            { id: 'init-6', name: 'Aceite de oliva', depleted: true, createdAt: 10001, updatedAt: 10001 }
-        ];
-
-        let session = { code: '', blobId: '' };
-        let items = [];
-        let baseItems = [];
-        let cloudRecords = {};
-        let menus = {};
-        let lastUpdatedAt = 0;
-        let isWriting = false;
-        let pendingPush = false;
-        let pantryRef = null;
-        let realtimeListener = null;
-        let databaseReady = false;
-
-        function firebaseConfigured() {
-            return FIREBASE_CONFIG.apiKey !== 'TU_API_KEY' &&
-                   FIREBASE_CONFIG.projectId !== 'TU_PROYECTO' &&
-                   FIREBASE_CONFIG.appId !== 'TU_APP_ID' &&
-                   !FIREBASE_CONFIG.databaseURL.includes('TU_PROYECTO');
-        }
-
-        async function initializeFirebase() {
-            if (!firebaseConfigured()) {
-                setSyncStatus('offline', 'Falta configurar Firebase');
-                showToast('Falta la configuración de Firebase');
-                return false;
-            }
-            try {
-                if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
-                // Conserva la sesión anónima existente en este navegador.
-                // En otros dispositivos Firebase asignará otro UID, pero el enlace
-                // compartido identifica la misma despensa mediante blobId.
-                if (!firebase.auth().currentUser) {
-                    await firebase.auth().signInAnonymously();
-                }
-                pantryRef = firebase.database().ref('pantries');
-                databaseReady = true;
-                return true;
-            } catch (error) {
-                console.error('No se pudo iniciar Firebase:', error);
-                let message = 'No se pudo conectar con Firebase';
-                if (error && error.code === 'auth/operation-not-allowed') {
-                    message = 'Activa el acceso anónimo en Firebase Authentication';
-                } else if (error && error.code === 'auth/unauthorized-domain') {
-                    message = 'Este dominio no está autorizado en Firebase Authentication. Añádelo en Dominios autorizados o prueba desde Firebase Hosting.';
-                } else if (error && error.code) {
-                    message += ' (' + error.code + ')';
-                }
-                setSyncStatus('offline', message);
-                showToast(message);
-                return false;
-            }
-        }
-
-        function generateRandomCode() {
-            const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-            let suffix = '';
-            for (let i = 0; i < 4; i++) suffix += chars.charAt(Math.floor(Math.random() * chars.length));
-            return 'DESP-' + suffix;
-        }
-
-        function generateRoomId() {
-            const bytes = new Uint8Array(24);
-            if (window.crypto && window.crypto.getRandomValues) window.crypto.getRandomValues(bytes);
-            else for (let i = 0; i < bytes.length; i++) bytes[i] = Math.floor(Math.random() * 256);
-            return Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');
-        }
-
-        function sanitizeCode(raw) {
-            return String(raw || '').trim().toUpperCase().replace(/[^A-Z0-9-_]/g, '').slice(0, 20);
-        }
-        function sanitizeBlobId(raw) {
-            return String(raw || '').trim().replace(/[^a-fA-F0-9-]/g, '').slice(0, 64);
-        }
-        function updateUrlParams(code, blobId) {
-            try {
-                const url = new URL(window.location.href);
-                if (code) url.searchParams.set('despensa', code);
-                if (blobId) url.searchParams.set('id', blobId);
-                else url.searchParams.delete('id');
-                window.history.replaceState({}, '', url.toString());
-            } catch (e) {}
-        }
-        function saveSession(nextSession) {
-            session = { code: sanitizeCode(nextSession.code) || generateRandomCode(), blobId: sanitizeBlobId(nextSession.blobId) };
-            try { localStorage.setItem(STORAGE_SESSION_KEY, JSON.stringify(session)); } catch (e) {}
-            updateUrlParams(session.code, session.blobId);
-            document.getElementById('pantry-code-label').textContent = session.code;
-        }
-        function resolveInitialSession() {
-            try {
-                const params = new URLSearchParams(window.location.search);
-                const urlCode = sanitizeCode(params.get('despensa'));
-                const urlBlob = sanitizeBlobId(params.get('id'));
-                if (urlCode.length >= 3 || urlBlob.length >= 8) {
-                    const resolved = { code: urlCode.length >= 3 ? urlCode : generateRandomCode(), blobId: urlBlob };
-                    saveSession(resolved); return resolved;
-                }
-            } catch (e) {}
-            try {
-                const raw = localStorage.getItem(STORAGE_SESSION_KEY);
-                if (raw) {
-                    const parsed = JSON.parse(raw);
-                    if (parsed && parsed.code) {
-                        const resolved = { code: sanitizeCode(parsed.code), blobId: sanitizeBlobId(parsed.blobId) };
-                        saveSession(resolved); return resolved;
-                    }
-                }
-            } catch (e) {}
-            const fresh = { code: generateRandomCode(), blobId: generateRoomId() };
-            saveSession(fresh); return fresh;
-        }
-        function getStorageKey() { return STORAGE_ITEMS_PREFIX + (session.blobId || session.code); }
-        function loadLocalState() {
-            try {
-                const raw = localStorage.getItem(getStorageKey());
-                if (raw) {
-                    const parsed = JSON.parse(raw);
-                    if (parsed && Array.isArray(parsed.items)) {
-                        lastUpdatedAt = Number(parsed.updatedAt) || 0;
-                        baseItems = parsed.items.map(x => ({ ...x }));
-                        return parsed.items;
-                    }
-                }
-            } catch (e) {}
-            if (session.blobId) { lastUpdatedAt = 0; return []; }
-            const seeded = DEFAULT_ITEMS.map(item => ({ ...item, quantity: 1, unit: 'ud' }));
-            lastUpdatedAt = Date.now(); saveLocalState(seeded, lastUpdatedAt); return seeded;
-        }
-        function saveLocalState(list, timestamp = Date.now()) {
-            lastUpdatedAt = timestamp;
-            try { localStorage.setItem(getStorageKey(), JSON.stringify({ updatedAt: lastUpdatedAt, items: list })); } catch (e) {}
-        }
-        function setSyncStatus(status, customTitle) {
-            const dot = document.getElementById('sync-dot'); if (!dot) return;
-            dot.className = 'w-2 h-2 rounded-full transition-colors ';
-            if (status === 'synced') { dot.className += 'bg-emerald-500'; dot.title = customTitle || 'Sincronizado en tiempo real'; }
-            else if (status === 'syncing') { dot.className += 'bg-amber-400 animate-pulse'; dot.title = customTitle || 'Sincronizando...'; }
-            else { dot.className += 'bg-rose-400'; dot.title = customTitle || 'Sin conexión o Firebase sin configurar'; }
-        }
-        function showToast(msg) {
-            const banner = document.getElementById('toast-banner');
-            const text = document.getElementById('toast-message');
-            if (!banner || !text) return;
-            text.textContent = msg; banner.classList.remove('hidden');
-            clearTimeout(window._toastTimer);
-            window._toastTimer = setTimeout(() => banner.classList.add('hidden'), 2800);
-        }
-        function escapeHTML(str) {
-            const div = document.createElement('div'); div.textContent = str; return div.innerHTML;
-        }
-        function render() {
-            const listEl = document.getElementById('food-list');
-            const emptyEl = document.getElementById('empty-state');
-            const counterEl = document.getElementById('status-counter');
-            const uncheckBtn = document.getElementById('uncheck-all-btn');
-            const clearBtn = document.getElementById('clear-depleted-btn');
-            if (!listEl) return;
-            const available = items.filter(i => !i.depleted).sort((a,b) => (b.createdAt||0)-(a.createdAt||0));
-            const depleted = items.filter(i => i.depleted).sort((a,b) => (b.updatedAt||b.createdAt||0)-(a.updatedAt||a.createdAt||0));
-            const sortedItems = [...available, ...depleted];
-            counterEl.textContent = `${available.length} ${available.length === 1 ? 'disponible' : 'disponibles'} · ${depleted.length} ${depleted.length === 1 ? 'gastado' : 'gastados'}`;
-            uncheckBtn.disabled = depleted.length === 0; clearBtn.disabled = depleted.length === 0;
-            if (!sortedItems.length) { listEl.innerHTML = ''; emptyEl.classList.remove('hidden'); renderMenus(); return; }
-            emptyEl.classList.add('hidden');
-            listEl.innerHTML = sortedItems.map(item => {
-                const isDepleted = Boolean(item.depleted), safeId = escapeHTML(String(item.id)), safeName = escapeHTML(String(item.name));
-                return `<div class="animate-row group flex items-center justify-between gap-3 px-6 py-3.5 transition-colors ${isDepleted ? 'bg-slate-50/60' : 'hover:bg-slate-50/80'}">
-                    <button type="button" onclick="toggleItem('${safeId}')" aria-pressed="${isDepleted}" class="flex items-center gap-3 flex-1 min-w-0 text-left cursor-pointer focus:outline-none">
-                        <span class="w-6 h-6 rounded-full border-2 flex items-center justify-center shrink-0 transition-all ${isDepleted ? 'bg-emerald-500 border-emerald-500 text-white' : 'border-slate-300 group-hover:border-emerald-500 bg-white text-transparent'}"><i class="ph-bold ph-check text-xs"></i></span>
-                        <span class="min-w-0"><span class="block text-sm sm:text-base font-medium truncate transition-all ${isDepleted ? 'line-through text-slate-400 opacity-75' : 'text-slate-800'}">${safeName}</span><span class="block text-[11px] text-slate-500">${formatQuantity(item.quantity ?? 1)} ${escapeHTML(item.unit || 'ud')}</span></span>
-                    </button>
-                    <button type="button" onclick="editQuantity('${safeId}')" title="Editar cantidad" aria-label="Editar cantidad de ${safeName}" class="p-2 rounded-xl text-slate-400 hover:text-blue-600 hover:bg-blue-50 transition shrink-0"><i class="ph ph-pencil-simple text-base"></i></button>
-                    <button type="button" onclick="deleteItem('${safeId}')" title="Eliminar alimento" aria-label="Eliminar ${safeName}" class="p-2 rounded-xl text-slate-300 hover:text-rose-500 hover:bg-rose-50 transition shrink-0 cursor-pointer"><i class="ph ph-trash text-base"></i></button>
-                </div>`;
-            }).join('');
-            renderMenus();
-        }
-
-        // Cada alimento se guarda como registro independiente. Las transacciones
-        // mezclan cambios por ID y evitan que dos ediciones simultáneas se pisen.
-        function recordsToItems(records) {
-            return Object.values(records || {}).filter(r => r && !r.deleted && r.id && r.name)
-                .map(r => ({ id: r.id, name: r.name, quantity: Number.isFinite(Number(r.quantity)) ? Number(r.quantity) : 1, unit: r.unit || 'ud', depleted: !!r.depleted, createdAt: Number(r.createdAt)||0, updatedAt: Number(r.updatedAt)||0 }));
-        }
-        function formatQuantity(value) { return Number(value).toLocaleString('es-ES', { maximumFractionDigits: 3 }); }
-        function unitLabel(unit) { return unit || 'ud'; }
-        function editQuantity(id) {
-            const item = items.find(x => x.id === id); if (!item) return;
-            const raw = prompt(`Nueva cantidad de ${item.name} (${unitLabel(item.unit)}):`, String(item.quantity));
-            if (raw === null) return;
-            const value = Number(String(raw).replace(',', '.'));
-            if (!Number.isFinite(value) || value < 0) { showToast('Introduce una cantidad válida (cero o más)'); return; }
-            const nextUnit = prompt('Unidad: ud, g, kg, ml o L', item.unit || 'ud');
-            if (nextUnit === null) return;
-            const unit = nextUnit.trim();
-            if (!['ud', 'unidad', 'g', 'kg', 'ml', 'L'].includes(unit)) { showToast('Unidad no válida. Usa ud, g, kg, ml o L.'); return; }
-            item.quantity = value; item.unit = unit; item.depleted = value === 0; item.updatedAt = Date.now(); commitChange();
-        }
-        function renderMenus() {
-            const el = document.getElementById('menu-list'); if (!el) return;
-            const entries = Object.entries(menus || {}).map(([id, m]) => ({ id, ...m })).sort((a,b) => String(b.date||'').localeCompare(String(a.date||'')) || Number(b.createdAt||0)-Number(a.createdAt||0));
-            if (!entries.length) { el.innerHTML = '<p class="text-xs text-slate-400">Todavía no hay comidas registradas.</p>'; return; }
-            el.innerHTML = entries.map(m => {
-                const ingredients = Array.isArray(m.ingredients) ? m.ingredients : [];
-                const date = m.date ? new Date(m.date + 'T12:00:00').toLocaleDateString('es-ES', {day:'numeric', month:'short', year:'numeric'}) : '';
-                return `<article class="rounded-2xl border border-slate-100 bg-slate-50/70 p-3"><div class="flex items-start justify-between gap-2"><div><p class="text-sm font-semibold text-slate-800">${escapeHTML(m.name || 'Comida')}</p><p class="text-[11px] text-slate-500">${escapeHTML(m.type || 'Comida')} · ${escapeHTML(date)}</p></div><span class="text-[10px] font-medium text-emerald-700 bg-emerald-50 rounded-full px-2 py-1">Registrada</span></div><p class="text-xs text-slate-600 mt-2">${ingredients.length ? ingredients.map(x => `${escapeHTML(x.name)}: ${formatQuantity(x.quantity)} ${escapeHTML(x.unit)}`).join(' · ') : 'Sin ingredientes descontados'}</p></article>`;
-            }).join('');
-        }
-        function openMealModal() {
-            const modal = document.getElementById('meal-modal');
-            const date = document.getElementById('meal-date');
-            const today = new Date(); date.value = `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-${String(today.getDate()).padStart(2,'0')}`;
-            const available = items.filter(x => !x.depleted && Number(x.quantity) > 0);
-            const list = document.getElementById('meal-ingredients');
-            if (!available.length) list.innerHTML = '<p class="text-xs text-slate-400 p-2">No hay alimentos disponibles. Añade alimentos a la despensa primero.</p>';
-            else list.innerHTML = available.map(x => `<label class="flex items-center gap-2 rounded-lg p-2 hover:bg-slate-50"><input type="checkbox" class="meal-check accent-blue-600" value="${escapeHTML(x.id)}"><span class="flex-1 min-w-0 text-xs text-slate-700 truncate">${escapeHTML(x.name)} <span class="text-slate-400">(${formatQuantity(x.quantity)} ${escapeHTML(x.unit)})</span></span><input type="number" class="meal-qty w-20 px-2 py-1.5 border border-slate-200 rounded-lg text-xs" data-id="${escapeHTML(x.id)}" min="0.001" max="${Number(x.quantity)}" step="any" value="${Math.min(Number(x.quantity), 1)}" aria-label="Cantidad utilizada de ${escapeHTML(x.name)}"><span class="text-[10px] text-slate-400 w-7">${escapeHTML(x.unit)}</span></label>`).join('');
-            modal.classList.remove('hidden');
-        }
-        function closeMealModal() { document.getElementById('meal-modal').classList.add('hidden'); }
-        async function saveMeal(event) {
-            event.preventDefault();
-            if (!databaseReady || !session.blobId) { showToast('No hay conexión con Firebase'); return; }
-            const name = document.getElementById('meal-name').value.trim();
-            const date = document.getElementById('meal-date').value;
-            const type = document.getElementById('meal-type').value;
-            const selected = [...document.querySelectorAll('.meal-check:checked')];
-            if (!name || !date) { showToast('Completa el nombre y la fecha'); return; }
-            if (!selected.length) { showToast('Selecciona al menos un ingrediente'); return; }
-            const uses = [];
-            for (const check of selected) {
-                const item = items.find(x => x.id === check.value); const input = document.querySelector(`.meal-qty[data-id="${CSS.escape(check.value)}"]`);
-                const qty = Number(String(input?.value || '').replace(',', '.'));
-                if (!item || !Number.isFinite(qty) || qty <= 0 || qty > Number(item.quantity) + 1e-9) { showToast(`Revisa la cantidad de ${item?.name || 'un ingrediente'}`); return; }
-                uses.push({ id: item.id, name: item.name, quantity: qty, unit: item.unit });
-            }
-            const now = Date.now(); const menuId = pantryRef.child(session.blobId).child('menus').push().key;
-            const roomRef = pantryRef.child(session.blobId);
-            try {
-                const result = await roomRef.transaction(current => {
-                    if (!current) return;
-                    current.records = current.records || {}; current.menus = current.menus || {};
-                    for (const use of uses) {
-                        const record = current.records[use.id];
-                        if (!record || record.deleted || record.depleted) return;
-                        const availableQty = Number.isFinite(Number(record.quantity)) ? Number(record.quantity) : 1;
-                        if (use.quantity > availableQty + 1e-9) return;
-                    }
-                    for (const use of uses) {
-                        const record = current.records[use.id];
-                        const availableQty = Number.isFinite(Number(record.quantity)) ? Number(record.quantity) : 1;
-                        const remaining = Math.max(0, Number((availableQty - use.quantity).toFixed(6)));
-                        record.quantity = remaining; record.depleted = remaining <= 1e-9; record.updatedAt = now;
-                    }
-                    current.menus[menuId] = { name, date, type, ingredients: uses, createdAt: now };
-                    current.updatedAt = now; return current;
-                }, undefined, false);
-                if (!result.committed) { showToast('No se pudo registrar: revisa que los ingredientes sigan disponibles'); return; }
-                closeMealModal(); document.getElementById('meal-form').reset();
-                await pullFromCloud(true); showToast('Comida registrada y cantidades descontadas');
-            } catch (error) { console.error('Error al registrar comida:', error); showToast('No se pudo registrar la comida en Firebase'); }
-        }
-        function startRealtimeSync() {
-            if (!databaseReady || !session.blobId) return;
-            if (realtimeListener && pantryRef) pantryRef.child(session.blobId).off('value', realtimeListener);
-            const roomRef = pantryRef.child(session.blobId);
-            realtimeListener = snapshot => {
-                const remote = snapshot.val();
-                if (!remote) {
-                    if (items.length) { baseItems = []; pushToCloud(); }
-                    else setSyncStatus('synced');
-                    return;
-                }
-                cloudRecords = remote.records || {}; menus = remote.menus || {};
-                const remoteItems = recordsToItems(cloudRecords);
-                items = remoteItems;
-                baseItems = remoteItems.map(x => ({ ...x }));
-                lastUpdatedAt = Number(remote.updatedAt) || Date.now();
-                if (remote.code && sanitizeCode(remote.code) !== session.code) saveSession({ code: remote.code, blobId: session.blobId });
-                saveLocalState(items, lastUpdatedAt); render(); setSyncStatus('synced');
-            };
-            roomRef.on('value', realtimeListener, error => {
-                console.error('Error de escucha Firebase:', error);
-                const detail = error && error.message ? error.message : 'Comprueba las reglas de Realtime Database';
-                setSyncStatus('offline', 'Error de lectura: ' + detail);
-                showToast('Firebase: ' + detail);
-            });
-        }
-        async function pushToCloud() {
-            if (!databaseReady || !session.blobId) { setSyncStatus('offline', 'Configura Firebase para sincronizar'); return; }
-            if (isWriting) { pendingPush = true; return; }
-            isWriting = true; setSyncStatus('syncing');
-            try {
-                const baseById = new Map(baseItems.map(x => [String(x.id), x]));
-                const currentById = new Map(items.map(x => [String(x.id), x]));
-                const changes = {};
-                for (const [id, current] of currentById) {
-                    const before = baseById.get(id);
-                    if (!before || JSON.stringify(before) !== JSON.stringify(current)) changes[id] = { ...current, deleted: false };
-                }
-                for (const [id, before] of baseById) {
-                    if (!currentById.has(id)) changes[id] = { ...before, deleted: true, updatedAt: Date.now() };
-                }
-                const roomRef = pantryRef.child(session.blobId);
-                await roomRef.transaction(current => {
-                    current = current || { code: session.code, records: {}, updatedAt: 0 };
-                    current.records = current.records || {};
-                    Object.entries(changes).forEach(([id, incoming]) => {
-                        const existing = current.records[id];
-                        if (!existing || (Number(incoming.updatedAt)||0) >= (Number(existing.updatedAt)||0)) current.records[id] = incoming;
-                    });
-                    current.code = session.code;
-                    current.updatedAt = Date.now();
-                    return current;
-                }, undefined, false);
-                // No se fuerza una sustitución local: la escucha en tiempo real
-                // devuelve el estado consolidado del servidor.
-                setSyncStatus('synced');
-            } catch (error) {
-                console.error('Error al guardar en Firebase:', error);
-                const detail = error && (error.code || error.message) ? (error.code || error.message) : 'Error desconocido';
-                setSyncStatus('offline', 'No se pudo sincronizar: ' + detail);
-                showToast('No se pudo guardar en Firebase: ' + detail);
-            } finally {
-                isWriting = false;
-                if (pendingPush) { pendingPush = false; pushToCloud(); }
-            }
-        }
-        async function pullFromCloud(force = false) {
-            if (!databaseReady || !session.blobId) return;
-            try {
-                const snapshot = await pantryRef.child(session.blobId).once('value');
-                if (snapshot.exists()) {
-                    const remote = snapshot.val(); cloudRecords = remote.records || {}; menus = remote.menus || {};
-                    items = recordsToItems(cloudRecords); baseItems = items.map(x => ({...x}));
-                    lastUpdatedAt = Number(remote.updatedAt)||Date.now(); saveLocalState(items,lastUpdatedAt); render();
-                } else if (force) await pushToCloud();
-                setSyncStatus('synced');
-            } catch (error) {
-                console.error('Error al leer Firebase:', error);
-                const detail = error && (error.code || error.message) ? (error.code || error.message) : 'Error desconocido';
-                setSyncStatus('offline', 'No se pudo leer Firebase: ' + detail);
-                showToast('No se pudo recuperar la despensa: ' + detail);
-            }
-        }
-        function commitChange() {
-            const now = Date.now();
-            items = items.map(item => ({ ...item, updatedAt: item.updatedAt || now }));
-            saveLocalState(items, now); render(); pushToCloud();
-        }
-        function addItem() {
-            const input = document.getElementById('food-input'); if (!input) return;
-            const name = input.value.trim(); if (!name) return;
-            const quantityInput = document.getElementById('food-quantity');
-            const quantity = Number(String(quantityInput.value || '1').replace(',', '.'));
-            const unit = document.getElementById('food-unit').value || 'ud';
-            if (!Number.isFinite(quantity) || quantity <= 0) { showToast('Introduce una cantidad mayor que cero'); quantityInput.focus(); return; }
-            input.value = ''; quantityInput.value = '1'; input.focus(); const now = Date.now();
-            items = [{ id: 'item-' + now + '-' + Math.random().toString(36).slice(2, 8), name, quantity, unit, depleted: false, createdAt: now, updatedAt: now }, ...items];
-            commitChange();
-        }
-        function toggleItem(id) {
-            const idx = items.findIndex(i => i.id === id); if (idx === -1) return;
-            const item = items[idx];
-            if (item.depleted && Number(item.quantity) <= 0) { showToast('Este alimento está agotado. Usa el lápiz para añadir existencias.'); return; }
-            items[idx] = { ...item, depleted: !item.depleted, quantity: item.depleted ? Number(item.quantity) : 0, updatedAt: Date.now() }; commitChange();
-        }
-        function deleteItem(id) { items = items.filter(i => i.id !== id); commitChange(); }
-        function uncheckAll() {
-            const restockable = items.some(i => i.depleted && Number(i.quantity) > 0);
-            if (!restockable) { showToast('No hay alimentos gastados con existencias para reactivar. Añade o edita sus cantidades.'); return; }
-            const now = Date.now(); items = items.map(i => i.depleted && Number(i.quantity) > 0 ? { ...i, depleted: false, updatedAt: now } : i); commitChange();
-        }
-        function clearDepleted() { if (!items.some(i => i.depleted)) return; items = items.filter(i => !i.depleted); commitChange(); }
-        function getShareableUrl() {
-            try { const u = new URL(window.location.href); u.searchParams.set('despensa', session.code); if (session.blobId) u.searchParams.set('id', session.blobId); return u.toString(); }
-            catch (e) { return `${session.code}${session.blobId ? ':' + session.blobId : ''}`; }
-        }
-        async function copyShareLink() {
-            if (!session.blobId) { saveSession({ code: session.code, blobId: generateRoomId() }); }
-            if (databaseReady) await pushToCloud();
-            const shareUrl = getShareableUrl();
-            try {
-                if (navigator.clipboard && navigator.clipboard.writeText) await navigator.clipboard.writeText(shareUrl);
-                else { const temp = document.createElement('input'); temp.value = shareUrl; document.body.appendChild(temp); temp.select(); document.execCommand('copy'); temp.remove(); }
-                showToast(`Enlace de ${session.code} copiado`);
-            } catch (e) { showToast('No se pudo copiar. Copia el enlace de la barra del navegador.'); }
-        }
-        function openRoomModal() {
-            const modal = document.getElementById('room-modal'), input = document.getElementById('room-input');
-            input.value = getShareableUrl(); modal.classList.remove('hidden'); input.focus(); input.select();
-        }
-        function closeRoomModal() { document.getElementById('room-modal').classList.add('hidden'); }
-        async function createFreshPantry() {
-            if (realtimeListener && pantryRef && session.blobId) pantryRef.child(session.blobId).off('value', realtimeListener);
-            const freshCode = generateRandomCode();
-            saveSession({ code: freshCode, blobId: generateRoomId() });
-            items = DEFAULT_ITEMS.map(item => ({ ...item, quantity: 1, unit: 'ud' })); baseItems = []; cloudRecords = {}; menus = {};
-            saveLocalState(items, Date.now()); render();
-            if (databaseReady) { startRealtimeSync(); await pushToCloud(); }
-            document.getElementById('room-input').value = getShareableUrl(); showToast(`Nueva despensa ${freshCode} creada`);
-        }
-        async function connectToInput(rawInput) {
-            const trimmed = String(rawInput || '').trim(); if (!trimmed) return;
-            let nextCode = '', nextBlobId = '';
-            try { const parsed = new URL(trimmed); nextCode = sanitizeCode(parsed.searchParams.get('despensa')); nextBlobId = sanitizeBlobId(parsed.searchParams.get('id')); }
-            catch (e) {
-                if (trimmed.includes(':')) { const [c,b] = trimmed.split(':'); nextCode = sanitizeCode(c); nextBlobId = sanitizeBlobId(b); }
-                else if (/^[a-fA-F0-9-]{24,64}$/.test(trimmed)) nextBlobId = sanitizeBlobId(trimmed);
-                else nextCode = sanitizeCode(trimmed);
-            }
-            if (!nextCode && !nextBlobId) { showToast('Enlace o identificador de despensa no válido'); return; }
-            // El código visible no permite localizar una despensa por sí solo:
-            // para unirse a una existente hace falta el enlace completo o su blobId.
-            if (!nextBlobId) {
-                showToast('Para unirte a una despensa existente necesitas el enlace completo, no solo el código.');
-                return;
-            }
-            if (realtimeListener && pantryRef && session.blobId) pantryRef.child(session.blobId).off('value', realtimeListener);
-            saveSession({ code: nextCode || generateRandomCode(), blobId: nextBlobId || generateRoomId() });
-            items = []; baseItems = []; cloudRecords = {}; render();
-            if (databaseReady) { setSyncStatus('syncing'); startRealtimeSync(); await pullFromCloud(true); }
-            else setSyncStatus('offline', 'Configura Firebase para conectar dispositivos');
-            showToast(`Conectado a ${session.code}`);
-        }
-
-        // ==========================================
-        // ARRANQUE
-        // ==========================================
-        async function bootApp() {
-            resolveInitialSession();
-            items = loadLocalState();
-            if (!session.blobId) saveSession({ code: session.code, blobId: generateRoomId() });
-            render();
-            setSyncStatus('syncing', 'Conectando con Firebase...');
-            const connected = await initializeFirebase();
-            if (connected) {
-                startRealtimeSync();
-                await pullFromCloud(true);
-            } else {
-                setSyncStatus('offline', 'Revisa la configuración de Firebase');
-            }
-        }
-        bootApp();
-
-        document.getElementById('add-form').addEventListener('submit', e => { e.preventDefault(); addItem(); });
-        document.getElementById('meal-form').addEventListener('submit', saveMeal);
-        document.getElementById('room-form').addEventListener('submit', async e => {
-            e.preventDefault(); const val = document.getElementById('room-input').value; closeRoomModal(); await connectToInput(val);
-        });
-        document.addEventListener('visibilitychange', () => { if (!document.hidden) pullFromCloud(true); });
-        window.addEventListener('storage', e => {
-            if (e.key === getStorageKey() && e.newValue) {
-                try { const parsed = JSON.parse(e.newValue); if (parsed && Array.isArray(parsed.items)) { items = parsed.items; lastUpdatedAt = Number(parsed.updatedAt)||lastUpdatedAt; render(); } } catch (err) {}
-            }
-        });
-    </script>
+/* Menús: seleccionar y borrar. Esta operación solo modifica current.menus;
+   current.records (los alimentos y sus cantidades) permanece intacto. */
+function renderMenus(){
+const el=document.getElementById('menu-list');if(!el)return;
+const entries=Object.entries(menus||{}).map(([id,m])=>({id,...m})).sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))||Number(b.createdAt||0)-Number(a.createdAt||0));
+if(!entries.length){el.innerHTML='<p class="text-xs text-slate-400">Todavía no hay comidas registradas.</p>';return}
+el.innerHTML=`<div class="flex items-center justify-between gap-2 mb-3">
+<label class="flex items-center gap-2 text-xs text-slate-500 cursor-pointer"><input type="checkbox" id="select-all-menus" class="accent-rose-600"> Seleccionar todos</label>
+<button type="button" id="delete-selected-menus" class="px-3 py-2 bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-semibold rounded-xl transition inline-flex items-center gap-1.5"><i class="ph ph-trash"></i> Eliminar seleccionados</button>
+</div>
+<div class="space-y-3">${entries.map(m=>{const ingredients=Array.isArray(m.ingredients)?m.ingredients:[],date=m.date?new Date(m.date+'T12:00:00').toLocaleDateString('es-ES',{day:'numeric',month:'short',year:'numeric'}):'';return `<article class="rounded-2xl border border-slate-100 bg-slate-50/70 p-3"><div class="flex items-start gap-3">
+<input type="checkbox" class="menu-select accent-rose-600 mt-1 shrink-0" data-menu-id="${escapeHTML(m.id)}" aria-label="Seleccionar ${escapeHTML(m.name||'comida')}">
+<div class="flex-1 min-w-0"><div class="flex items-start justify-between gap-2"><div><p class="text-sm font-semibold text-slate-800">${escapeHTML(m.name||'Comida')}</p><p class="text-[11px] text-slate-500">${escapeHTML(m.type||'Comida')} · ${escapeHTML(date)}</p></div><span class="text-[10px] font-medium text-emerald-700 bg-emerald-50 rounded-full px-2 py-1">Registrada</span></div>
+<p class="text-xs text-slate-600 mt-2">${ingredients.length?ingredients.map(x=>`${escapeHTML(x.name)}: ${formatQuantity(x.quantity)} ${escapeHTML(x.unit)}`).join(' · '):'Sin ingredientes descontados'}</p></div></div></article>`}).join('')}</div>`;
+const selectAll=document.getElementById('select-all-menus');
+selectAll.addEventListener('change',()=>document.querySelectorAll('.menu-select').forEach(box=>box.checked=selectAll.checked));
+document.getElementById('delete-selected-menus').addEventListener('click',deleteSelectedMenus);
+document.querySelectorAll('.menu-select').forEach(box=>box.addEventListener('change',()=>{const all=[...document.querySelectorAll('.menu-select')];selectAll.checked=all.length>0&&all.every(x=>x.checked);selectAll.indeterminate=all.some(x=>x.checked)&&!selectAll.checked}));
+}
+async function deleteSelectedMenus(){
+const selected=[...document.querySelectorAll('.menu-select:checked')].map(box=>box.dataset.menuId).filter(Boolean);
+if(!selected.length){showToast('Selecciona al menos un menú para eliminar');return}
+if(!confirm(`¿Eliminar ${selected.length} menú(s) seleccionado(s)?\n\nLos ingredientes permanecerán con sus cantidades actuales en la despensa.`))return;
+if(!databaseReady||!session.blobId){showToast('No hay conexión con Firebase');return}
+try{
+const roomRef=pantryRef.child(session.blobId);
+const result=await roomRef.transaction(current=>{
+if(!current)return;
+current.menus=current.menus||{};
+selected.forEach(id=>{delete current.menus[id]});
+current.updatedAt=Date.now();
+/* No se modifica current.records: no se reponen ni alteran ingredientes. */
+return current;
+},undefined,false);
+if(!result.committed){showToast('No se pudieron eliminar los menús');return}
+await pullFromCloud(true);showToast(`${selected.length} menú(s) eliminado(s). La despensa no ha cambiado.`);
+}catch(error){console.error('Error eliminando menús:',error);showToast('No se pudieron eliminar los menús')}
+}
+function openMealModal(){
+const modal=document.getElementById('meal-modal'),date=document.getElementById('meal-date'),today=new Date();date.value=`${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-${String(today.getDate()).padStart(2,'0')}`;
+const available=items.filter(x=>!x.depleted&&Number(x.quantity)>0),list=document.getElementById('meal-ingredients');
+if(!available.length)list.innerHTML='<p class="text-xs text-slate-400 p-2">No hay alimentos disponibles. Añade alimentos a la despensa primero.</p>';
+else list.innerHTML=available.map(x=>`<label class="flex items-center gap-2 rounded-lg p-2 hover:bg-slate-50"><input type="checkbox" class="meal-check accent-blue-600" value="${escapeHTML(x.id)}"><span class="flex-1 min-w-0 text-xs text-slate-700 truncate">${escapeHTML(x.name)} <span class="text-slate-400">(${formatQuantity(x.quantity)} ${escapeHTML(x.unit)})</span></span><input type="number" class="meal-qty w-20 px-2 py-1.5 border border-slate-200 rounded-lg text-xs" data-id="${escapeHTML(x.id)}" min="0.001" max="${Number(x.quantity)}" step="any" value="${Math.min(Number(x.quantity),1)}" aria-label="Cantidad utilizada de ${escapeHTML(x.name)}"><span class="text-[10px] text-slate-400 w-7">${escapeHTML(x.unit)}</span></label>`).join('');
+modal.classList.remove('hidden')
+}
+function closeMealModal(){document.getElementById('meal-modal').classList.add('hidden')}
+async function saveMeal(event){
+event.preventDefault();if(!databaseReady||!session.blobId){showToast('No hay conexión con Firebase');return}
+const name=document.getElementById('meal-name').value.trim(),date=document.getElementById('meal-date').value,type=document.getElementById('meal-type').value,selected=[...document.querySelectorAll('.meal-check:checked')];
+if(!name||!date){showToast('Completa el nombre y la fecha');return}if(!selected.length){showToast('Selecciona al menos un ingrediente');return}
+const uses=[];for(const check of selected){const item=items.find(x=>x.id===check.value),input=document.querySelector(`.meal-qty[data-id="${CSS.escape(check.value)}"]`),qty=Number(String(input?.value||'').replace(',','.'));if(!item||!Number.isFinite(qty)||qty<=0||qty>Number(item.quantity)+1e-9){showToast(`Revisa la cantidad de ${item?.name||'un ingrediente'}`);return}uses.push({id:item.id,name:item.name,quantity:qty,unit:item.unit})}
+const now=Date.now(),menuId=pantryRef.child(session.blobId).child('menus').push().key,roomRef=pantryRef.child(session.blobId);
+try{const result=await roomRef.transaction(current=>{if(!current)return;current.records=current.records||{};current.menus=current.menus||{};for(const use of uses){const record=current.records[use.id];if(!record||record.deleted||record.depleted)return;const availableQty=Number.isFinite(Number(record.quantity))?Number(record.quantity):1;if(use.quantity>availableQty+1e-9)return}
+for(const use of uses){const record=current.records[use.id],availableQty=Number.isFinite(Number(record.quantity))?Number(record.quantity):1,remaining=Math.max(0,Number((availableQty-use.quantity).toFixed(6)));record.quantity=remaining;record.depleted=remaining<=1e-9;record.updatedAt=now}
+current.menus[menuId]={name,date,type,ingredients:uses,createdAt:now};current.updatedAt=now;return current},undefined,false);
+if(!result.committed){showToast('No se pudo registrar: revisa que los ingredientes sigan disponibles');return}
+closeMealModal();document.getElementById('meal-form').reset();await pullFromCloud(true);showToast('Comida registrada y cantidades descontadas')
+}catch(error){console.error('Error al registrar comida:',error);showToast('No se pudo registrar la comida en Firebase')}
+}
+function startRealtimeSync(){
+if(!databaseReady||!session.blobId)return;if(realtimeListener&&pantryRef)pantryRef.child(session.blobId).off('value',realtimeListener);const roomRef=pantryRef.child(session.blobId);
+realtimeListener=snapshot=>{const remote=snapshot.val();if(!remote){if(items.length){baseItems=[];pushToCloud()}else setSyncStatus('synced');return}cloudRecords=remote.records||{};menus=remote.menus||{};const remoteItems=recordsToItems(cloudRecords);items=remoteItems;baseItems=remoteItems.map(x=>({...x}));lastUpdatedAt=Number(remote.updatedAt)||Date.now();if(remote.code&&sanitizeCode(remote.code)!==session.code)saveSession({code:remote.code,blobId:session.blobId});saveLocalState(items,lastUpdatedAt);render();setSyncStatus('synced')};
+roomRef.on('value',realtimeListener,error=>{console.error('Error de escucha Firebase:',error);const detail=error&&error.message?error.message:'Comprueba las reglas de Realtime Database';setSyncStatus('offline','Error de lectura: '+detail);showToast('Firebase: '+detail)})
+}
+async function pushToCloud(){
+if(!databaseReady||!session.blobId){setSyncStatus('offline','Configura Firebase para sincronizar');return}if(isWriting){pendingPush=true;return}isWriting=true;setSyncStatus('syncing');
+try{const baseById=new Map(baseItems.map(x=>[String(x.id),x])),currentById=new Map(items.map(x=>[String(x.id),x])),changes={};for(const[id,current]of currentById){const before=baseById.get(id);if(!before||JSON.stringify(before)!==JSON.stringify(current))changes[id]={...current,deleted:false}}for(const[id,before]of baseById){if(!currentById.has(id))changes[id]={...before,deleted:true,updatedAt:Date.now()}}
+const roomRef=pantryRef.child(session.blobId);await roomRef.transaction(current=>{current=current||{code:session.code,records:{},updatedAt:0};current.records=current.records||{};Object.entries(changes).forEach(([id,incoming])=>{const existing=current.records[id];if(!existing||(Number(incoming.updatedAt)||0)>=(Number(existing.updatedAt)||0))current.records[id]=incoming});current.code=session.code;current.updatedAt=Date.now();return current},undefined,false);setSyncStatus('synced')
+}catch(error){console.error('Error al guardar en Firebase:',error);const detail=error&&(error.code||error.message)?(error.code||error.message):'Error desconocido';setSyncStatus('offline','No se pudo sincronizar: '+detail);showToast('No se pudo guardar en Firebase: '+detail)}
+finally{isWriting=false;if(pendingPush){pendingPush=false;pushToCloud()}}
+}
+async function pullFromCloud(force=false){
+if(!databaseReady||!session.blobId)return;try{const snapshot=await pantryRef.child(session.blobId).once('value');if(snapshot.exists()){const remote=snapshot.val();cloudRecords=remote.records||{};menus=remote.menus||{};items=recordsToItems(cloudRecords);baseItems=items.map(x=>({...x}));lastUpdatedAt=Number(remote.updatedAt)||Date.now();saveLocalState(items,lastUpdatedAt);render()}else if(force)await pushToCloud();setSyncStatus('synced')}
+catch(error){console.error('Error al leer Firebase:',error);const detail=error&&(error.code||error.message)?(error.code||error.message):'Error desconocido';setSyncStatus('offline','No se pudo leer Firebase: '+detail);showToast('No se pudo recuperar la despensa: '+detail)}
+}
+function commitChange(){const now=Date.now();items=items.map(item=>({...item,updatedAt:item.updatedAt||now}));saveLocalState(items,now);render();pushToCloud()}
+function addItem(){
+const input=document.getElementById('food-input');if(!input)return;const name=input.value.trim();if(!name)return;const quantityInput=document.getElementById('food-quantity'),quantity=Number(String(quantityInput.value||'1').replace(',','.')),unit=document.getElementById('food-unit').value||'ud';
+if(!Number.isFinite(quantity)||quantity<=0){showToast('Introduce una cantidad mayor que cero');quantityInput.focus();return}input.value='';quantityInput.value='1';input.focus();const now=Date.now();items=[{id:'item-'+now+'-'+Math.random().toString(36).slice(2,8),name,quantity,unit,depleted:false,createdAt:now,updatedAt:now},...items];commitChange()
+}
+function toggleItem(id){const idx=items.findIndex(i=>i.id===id);if(idx===-1)return;const item=items[idx];if(item.depleted&&Number(item.quantity)<=0){showToast('Este alimento está agotado. Usa el lápiz para añadir existencias.');return}items[idx]={...item,depleted:!item.depleted,quantity:item.depleted?Number(item.quantity):0,updatedAt:Date.now()};commitChange()}
+function deleteItem(id){items=items.filter(i=>i.id!==id);commitChange()}
+function uncheckAll(){const restockable=items.some(i=>i.depleted&&Number(i.quantity)>0);if(!restockable){showToast('No hay alimentos gastados con existencias para reactivar. Añade o edita sus cantidades.');return}const now=Date.now();items=items.map(i=>i.depleted&&Number(i.quantity)>0?{...i,depleted:false,updatedAt:now}:i);commitChange()}
+function clearDepleted(){if(!items.some(i=>i.depleted))return;items=items.filter(i=>!i.depleted);commitChange()}
+function getShareableUrl(){try{const u=new URL(window.location.href);u.searchParams.set('despensa',session.code);if(session.blobId)u.searchParams.set('id',session.blobId);return u.toString()}catch(e){return`${session.code}${session.blobId?':'+session.blobId:''}`}}
+async function copyShareLink(){if(!session.blobId)saveSession({code:session.code,blobId:generateRoomId()});if(databaseReady)await pushToCloud();const shareUrl=getShareableUrl();try{if(navigator.clipboard&&navigator.clipboard.writeText)await navigator.clipboard.writeText(shareUrl);else{const temp=document.createElement('input');temp.value=shareUrl;document.body.appendChild(temp);temp.select();document.execCommand('copy');temp.remove()}showToast(`Enlace de ${session.code} copiado`)}catch(e){showToast('No se pudo copiar. Copia el enlace de la barra del navegador.')}}
+function openRoomModal(){const modal=document.getElementById('room-modal'),input=document.getElementById('room-input');input.value=getShareableUrl();modal.classList.remove('hidden');input.focus();input.select()}
+function closeRoomModal(){document.getElementById('room-modal').classList.add('hidden')}
+async function createFreshPantry(){if(realtimeListener&&pantryRef&&session.blobId)pantryRef.child(session.blobId).off('value',realtimeListener);const freshCode=generateRandomCode();saveSession({code:freshCode,blobId:generateRoomId()});items=DEFAULT_ITEMS.map(item=>({...item,quantity:1,unit:'ud'}));baseItems=[];cloudRecords={};menus={};saveLocalState(items,Date.now());render();if(databaseReady){startRealtimeSync();await pushToCloud()}document.getElementById('room-input').value=getShareableUrl();showToast(`Nueva despensa ${freshCode} creada`)}
+async function connectToInput(rawInput){
+const trimmed=String(rawInput||'').trim();if(!trimmed)return;let nextCode='',nextBlobId='';
+try{const parsed=new URL(trimmed);nextCode=sanitizeCode(parsed.searchParams.get('despensa'));nextBlobId=sanitizeBlobId(parsed.searchParams.get('id'))}catch(e){if(trimmed.includes(':')){const[c,b]=trimmed.split(':');nextCode=sanitizeCode(c);nextBlobId=sanitizeBlobId(b)}else if(/^[a-fA-F0-9-]{24,64}$/.test(trimmed))nextBlobId=sanitizeBlobId(trimmed);else nextCode=sanitizeCode(trimmed)}
+if(!nextCode&&!nextBlobId){showToast('Enlace o identificador de despensa no válido');return}if(!nextBlobId){showToast('Para unirte a una despensa existente necesitas el enlace completo, no solo el código.');return}
+if(realtimeListener&&pantryRef&&session.blobId)pantryRef.child(session.blobId).off('value',realtimeListener);saveSession({code:nextCode||generateRandomCode(),blobId:nextBlobId||generateRoomId()});items=[];baseItems=[];cloudRecords={};menus={};render();if(databaseReady){setSyncStatus('syncing');startRealtimeSync();await pullFromCloud(true)}else setSyncStatus('offline','Configura Firebase para conectar dispositivos');showToast(`Conectado a ${session.code}`)
+}
+async function bootApp(){resolveInitialSession();items=loadLocalState();if(!session.blobId)saveSession({code:session.code,blobId:generateRoomId()});render();setSyncStatus('syncing','Conectando con Firebase...');const connected=await initializeFirebase();if(connected){startRealtimeSync();await pullFromCloud(true)}else setSyncStatus('offline','Revisa la configuración de Firebase')}
+bootApp();
+document.getElementById('add-form').addEventListener('submit',e=>{e.preventDefault();addItem()});
+document.getElementById('meal-form').addEventListener('submit',saveMeal);
+document.getElementById('room-form').addEventListener('submit',async e=>{e.preventDefault();const val=document.getElementById('room-input').value;closeRoomModal();await connectToInput(val)});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)pullFromCloud(true)});
+window.addEventListener('storage',e=>{if(e.key===getStorageKey()&&e.newValue){try{const parsed=JSON.parse(e.newValue);if(parsed&&Array.isArray(parsed.items)){items=parsed.items;lastUpdatedAt=Number(parsed.updatedAt)||lastUpdatedAt;render()}}catch(err){}}});
+</script>
 </body>
 </html>
+
