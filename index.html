@@ -32,9 +32,10 @@ button,select,label,input[type=checkbox]{touch-action:manipulation}
 .touch-target{min-width:44px;min-height:44px}
 input[type=checkbox]{width:1.2rem;height:1.2rem}
 /* Pestañas: solo se muestra el contenido de la pestaña activa */
-#app-main[data-tab=pantry] .tab-meals,#app-main[data-tab=pantry] .tab-shop,
-#app-main[data-tab=meals] .tab-pantry,#app-main[data-tab=meals] .tab-shop,
-#app-main[data-tab=shop] .tab-pantry,#app-main[data-tab=shop] .tab-meals{display:none !important}
+#app-main[data-tab=pantry] .tab-meals,#app-main[data-tab=pantry] .tab-shop,#app-main[data-tab=pantry] .tab-dinners,
+#app-main[data-tab=meals] .tab-pantry,#app-main[data-tab=meals] .tab-shop,#app-main[data-tab=meals] .tab-dinners,
+#app-main[data-tab=shop] .tab-pantry,#app-main[data-tab=shop] .tab-meals,#app-main[data-tab=shop] .tab-dinners,
+#app-main[data-tab=dinners] .tab-pantry,#app-main[data-tab=dinners] .tab-meals,#app-main[data-tab=dinners] .tab-shop{display:none !important}
 .tab-btn[aria-selected=true],.mv-btn[aria-selected=true]{background:#fff;color:#0f172a;box-shadow:0 1px 2px rgba(15,23,42,.1)}
 </style>
 </head>
@@ -53,10 +54,11 @@ input[type=checkbox]{width:1.2rem;height:1.2rem}
 <button type="button" onclick="openRoomModal()" title="Cambiar o unir a otra despensa" aria-label="Cambiar despensa" class="touch-target flex items-center justify-center rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 active:bg-slate-100 transition cursor-pointer"><i class="ph ph-devices text-lg"></i></button>
 </div>
 </div>
-<nav class="mt-4 grid grid-cols-3 gap-1 p-1 bg-slate-100 rounded-2xl" role="tablist" aria-label="Secciones">
-<button type="button" role="tab" data-tab-btn="pantry" aria-selected="true" onclick="setTab('pantry')" class="tab-btn flex items-center justify-center gap-1.5 min-h-[44px] rounded-xl text-xs sm:text-sm font-semibold text-slate-500 transition cursor-pointer"><i class="ph ph-basket text-base"></i><span>Despensa</span></button>
-<button type="button" role="tab" data-tab-btn="meals" aria-selected="false" onclick="setTab('meals')" class="tab-btn flex items-center justify-center gap-1.5 min-h-[44px] rounded-xl text-xs sm:text-sm font-semibold text-slate-500 transition cursor-pointer"><i class="ph ph-fork-knife text-base"></i><span>Comidas</span><span id="badge-meals" class="hidden inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-slate-200 text-slate-600 text-[10px] font-bold">0</span></button>
-<button type="button" role="tab" data-tab-btn="shop" aria-selected="false" onclick="setTab('shop')" class="tab-btn flex items-center justify-center gap-1.5 min-h-[44px] rounded-xl text-xs sm:text-sm font-semibold text-slate-500 transition cursor-pointer"><i class="ph ph-shopping-cart-simple text-base"></i><span>Compra</span><span id="badge-shop" class="hidden inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-amber-100 text-amber-700 text-[10px] font-bold">0</span></button>
+<nav class="mt-4 grid grid-cols-4 gap-1 p-1 bg-slate-100 rounded-2xl" role="tablist" aria-label="Secciones">
+<button type="button" role="tab" data-tab-btn="pantry" aria-selected="true" onclick="setTab('pantry')" class="tab-btn flex items-center justify-center gap-1 min-h-[44px] px-1.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-500 transition cursor-pointer"><i class="ph ph-basket text-base shrink-0"></i><span class="truncate">Despensa</span></button>
+<button type="button" role="tab" data-tab-btn="meals" aria-selected="false" onclick="setTab('meals')" class="tab-btn flex items-center justify-center gap-1 min-h-[44px] px-1.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-500 transition cursor-pointer"><i class="ph ph-fork-knife text-base shrink-0"></i><span class="truncate">Comidas</span><span id="badge-meals" class="hidden inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-slate-200 text-slate-600 text-[10px] font-bold">0</span></button>
+<button type="button" role="tab" data-tab-btn="dinners" aria-selected="false" onclick="setTab('dinners')" class="tab-btn flex items-center justify-center gap-1 min-h-[44px] px-1.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-500 transition cursor-pointer"><i class="ph ph-moon-stars text-base shrink-0"></i><span class="truncate">Cenas</span><span id="badge-dinners" class="hidden inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-indigo-100 text-indigo-700 text-[10px] font-bold">0</span></button>
+<button type="button" role="tab" data-tab-btn="shop" aria-selected="false" onclick="setTab('shop')" class="tab-btn flex items-center justify-center gap-1 min-h-[44px] px-1.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-500 transition cursor-pointer"><i class="ph ph-shopping-cart-simple text-base shrink-0"></i><span class="truncate">Compra</span><span id="badge-shop" class="hidden inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-amber-100 text-amber-700 text-[10px] font-bold">0</span></button>
 </nav>
 <form id="add-form" class="tab-pantry mt-4 sm:mt-5 flex flex-wrap sm:flex-nowrap gap-2">
 <input type="text" id="food-input" required autocomplete="off" autocapitalize="sentences" enterkeyhint="done" placeholder="Añadir alimento..." class="basis-full sm:basis-0 sm:flex-1 min-w-0 px-4 py-3 bg-slate-50 border border-slate-200 rounded-2xl text-base sm:text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/40 focus:border-emerald-500 focus:bg-white transition">
@@ -78,6 +80,35 @@ input[type=checkbox]{width:1.2rem;height:1.2rem}
 <button type="button" role="tab" data-meals-view-btn="archive" aria-selected="false" onclick="setMealsView('archive')" class="mv-btn flex items-center justify-center gap-1.5 min-h-[40px] rounded-lg text-xs font-semibold text-slate-500 transition cursor-pointer"><i class="ph ph-archive text-sm"></i><span>Historial</span><span id="badge-meals-archive" class="hidden inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-slate-200 text-slate-600 text-[10px] font-bold">0</span></button>
 </div>
 <div id="menu-list" class="space-y-3"><p class="text-xs text-slate-400">Todavía no hay comidas registradas.</p></div>
+</section>
+
+<!-- Generador lógico de menús de cena -->
+<section class="tab-dinners px-4 sm:px-6 py-5" id="dinners-section" aria-label="Menús de cena">
+<div class="flex items-start justify-between gap-3 mb-3">
+<div class="min-w-0">
+<h2 class="text-base font-bold text-slate-900">Menús de cena lógicos</h2>
+<p class="text-xs text-slate-500">Sugerencias equilibradas y ligeras creadas solo con existencias disponibles de tu despensa.</p>
+</div>
+<button type="button" onclick="shuffleDinnerSuggestions()" class="px-3 min-h-[44px] bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-700 text-white text-xs font-semibold rounded-xl transition inline-flex items-center gap-1.5 shrink-0 cursor-pointer">
+<i class="ph-bold ph-shuffle text-sm"></i><span>Variar ideas</span>
+</button>
+</div>
+<div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+<div class="inline-flex flex-wrap gap-1 p-1 bg-slate-100 rounded-xl" role="group" aria-label="Estilo de cena">
+<button type="button" data-dinner-style="all" aria-pressed="true" onclick="setDinnerStyle('all')" class="ds-btn min-h-[38px] px-3 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-2xs transition cursor-pointer">Todas</button>
+<button type="button" data-dinner-style="light" aria-pressed="false" onclick="setDinnerStyle('light')" class="ds-btn min-h-[38px] px-3 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer">Rápidas y ligeras</button>
+<button type="button" data-dinner-style="pan" aria-pressed="false" onclick="setDinnerStyle('pan')" class="ds-btn min-h-[38px] px-3 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer">De plato / sartén</button>
+</div>
+<label class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 min-h-[38px]">
+<span>Ver</span>
+<select id="dinner-limit" onchange="setDinnerLimit(this.value)" aria-label="Número de opciones de cena" class="px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500/30">
+<option value="3">3 opciones</option>
+<option value="5" selected>5 opciones</option>
+<option value="8">8 opciones</option>
+</select>
+</label>
+</div>
+<div id="dinner-suggestions-list" class="space-y-3"></div>
 </section>
 
 <!-- Lista de la compra -->
@@ -265,11 +296,281 @@ shareOrCopy(text,'Lista de la compra','Lista de la compra copiada')
 }
 /* ---------- Pestañas ---------- */
 function setTab(tab){
-if(!['pantry','meals','shop'].includes(tab))tab='pantry';const main=document.getElementById('app-main');if(!main)return;
+if(!['pantry','meals','shop','dinners'].includes(tab))tab='pantry';const main=document.getElementById('app-main');if(!main)return;
 main.dataset.tab=tab;document.querySelectorAll('[data-tab-btn]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tabBtn===tab)));
+if(tab==='dinners')renderDinnerSuggestions();
 try{sessionStorage.setItem('mi_despensa_tab',tab)}catch(e){}
 }
 function initTab(){let t='pantry';try{t=sessionStorage.getItem('mi_despensa_tab')||'pantry'}catch(e){}setTab(t)}
+
+/* ---------- Generador lógico de menús de cena ---------- */
+let dinnerStyle='all',dinnerLimit=5,dinnerShuffleSeed=0,currentDinnerSuggestions=[];
+
+/* Normaliza texto en minúsculas y sin tildes para emparejar alimentos de la despensa */
+function normalizeFoodKey(str){
+return String(str||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ').trim()
+}
+
+/* Mapea nombres comunes y plurales en español a claves canónicas de ingrediente */
+const INGREDIENT_ALIASES=[
+{key:'huevo',terms:['huevo','huevos','yema','clara']},
+{key:'tomate',terms:['tomate','tomates','cherry','cherries','tomate triturado','salsa de tomate']},
+{key:'pan',terms:['pan','pan de molde','pan integral','barra','tostada','tostadas','baguette','hogaza']},
+{key:'aceite',terms:['aceite','aceite de oliva','aove','oliva']},
+{key:'pollo',terms:['pollo','pechuga','pechugas','contramuslo','alitas','pavo']},
+{key:'arroz',terms:['arroz','arroz blanco','arroz integral','basmati']},
+{key:'pasta',terms:['pasta','espaguetis','spaghetti','macarrones','fideos','tallarines','penne','fusilli']},
+{key:'atun',terms:['atun','atun claro','atun en aceite','atun al natural','bonito']},
+{key:'salmon',terms:['salmon','trucha']},
+{key:'merluza',terms:['merluza','bacalao','pescado','lubina','dorada','lenguado']},
+{key:'queso',terms:['queso','queso rallado','mozzarella','feta','cheddar','queso fresco','burrata']},
+{key:'jamon',terms:['jamon','jamon york','jamon serrano','lomo','chorizo']},
+{key:'yogur',terms:['yogur','yogures','yogur natural','yogur griego','kefir']},
+{key:'leche',terms:['leche','bebida de avena','bebida vegetal']},
+{key:'calabacin',terms:['calabacin','calabacines']},
+{key:'cebolla',terms:['cebolla','cebollas','cebolleta','puerro','puerros']},
+{key:'patata',terms:['patata','patatas','papa','papas']},
+{key:'ensalada',terms:['ensalada','lechuga','escarola','canónigos','canonigos','rucula','brotes']},
+{key:'pepino',terms:['pepino','pepinos']},
+{key:'aguacate',terms:['aguacate','aguacates']},
+{key:'tortilla',terms:['tortilla','tortillas','wrap','wraps']},
+{key:'garbanzos',terms:['garbanzo','garbanzos']},
+{key:'lentejas',terms:['lenteja','lentejas']},
+{key:'alubias',terms:['alubia','alubias','judias','judias blancas','habichuelas']},
+{key:'crema',terms:['crema','pure','crema de verduras','caldo']},
+{key:'zanahoria',terms:['zanahoria','zanahorias']},
+{key:'champinones',terms:['champinon','champinones','seta','setas','portobello']},
+{key:'espinacas',terms:['espinaca','espinacas','acelga','acelgas']},
+{key:'berenjena',terms:['berenjena','berenjenas']},
+{key:'pimiento',terms:['pimiento','pimientos']}
+];
+
+function detectIngredientKeys(name){
+const norm=normalizeFoodKey(name);
+if(!norm)return[];
+const matched=new Set();
+for(const entry of INGREDIENT_ALIASES){
+for(const term of entry.terms){
+const escaped=term.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+const regex=new RegExp('(^|\\b)'+escaped+'(\\b|$)','i');
+if(regex.test(norm)||norm.includes(term)){matched.add(entry.key);break}
+}
+}
+return[...matched];
+}
+
+/* Calcula una ración sugerida razonable para cena respetando stock y unidad */
+function suggestedDinnerQty(item){
+const avail=Number(item.quantity)||0;
+if(avail<=0)return 0;
+const unit=String(item.unit||'ud').toLowerCase();
+let desired=1;
+if(unit==='g')desired=Math.min(avail,150);
+else if(unit==='kg')desired=Math.min(avail,0.25);
+else if(unit==='ml')desired=Math.min(avail,200);
+else if(unit==='l')desired=Math.min(avail,0.25);
+else desired=Math.min(avail,avail>=2?2:1);
+return Number(Math.max(0.01,Math.min(avail,desired)).toFixed(3));
+}
+
+/* Plantillas de cenas lógicas (ligeras a equilibradas) basadas en claves de despensa */
+const DINNER_TEMPLATES=[
+{id:'tortilla-verdura',title:'Tortilla francesa con verdura',style:'pan',note:'Cena rápida y saciante con proteína de huevo y toque vegetal.',required:['huevo'],optional:['tomate','calabacin','espinacas','champinones','cebolla','queso','jamon','aceite']},
+{id:'revuelto-casero',title:'Revuelto ligero de temporada',style:'pan',note:'Se prepara en pocos minutos aprovechando lo que tienes abierto.',required:['huevo'],optional:['champinones','espinacas','calabacin','pimiento','cebolla','jamon','queso','pan','aceite']},
+{id:'ensalada-completa',title:'Ensalada completa de cena',style:'light',note:'Fresca y ligera, ideal para no irte a dormir pesada.',required:['ensalada'],optional:['atun','huevo','queso','aguacate','tomate','pepino','zanahoria','aceite']},
+{id:'ensalada-tomate-proteina',title:'Ensalada de tomate y proteína',style:'light',note:'Combinación sencilla y equilibrada sin complicarse.',required:['tomate'],optional:['atun','queso','huevo','aguacate','pepino','cebolla','aceite']},
+{id:'tostadas-saladas',title:'Tostadas ligeras de cena',style:'light',note:'Pan crujiente con cobertura salada de la despensa.',required:['pan'],optional:['tomate','queso','jamon','atun','aguacate','huevo','aceite']},
+{id:'wrap-rapido',title:'Wrap o rollito ligero',style:'light',note:'Práctico para resolver la cena en diez minutos.',required:['tortilla'],optional:['pollo','atun','queso','ensalada','tomate','aguacate','zanahoria']},
+{id:'pasta-salteada',title:'Pasta salteada ligera',style:'pan',note:'Ración moderada de pasta con acompañamiento de despensa.',required:['pasta'],optional:['atun','tomate','calabacin','champinones','espinacas','queso','aceite']},
+{id:'arroz-salteado',title:'Arroz salteado de cena',style:'pan',note:'Arroz con verduras o proteína para una cena reconfortante.',required:['arroz'],optional:['huevo','pollo','atun','zanahoria','pimiento','cebolla','aceite']},
+{id:'plancha-verduras',title:'Carne o pescado a la plancha con guarnición',style:'pan',note:'Plato principal ligero acompañado de vegetal o patata.',required:['pollo'],optional:['ensalada','tomate','pimiento','calabacin','berenjena','patata','aceite']},
+{id:'pescado-ligero',title:'Pescado ligero de cena',style:'pan',note:'Opción suave y digestiva para la noche.',required:['merluza'],optional:['patata','tomate','calabacin','espinacas','zanahoria','aceite']},
+{id:'salmon-acompanado',title:'Salmón con acompañamiento',style:'pan',note:'Rico en grasas saludables con guarnición sencilla.',required:['salmon'],optional:['ensalada','calabacin','patata','esparragos','tomate','aceite']},
+{id:'salteado-huerta',title:'Salteado de verduras de la despensa',style:'pan',note:'Verduras doradas al punto con toque opcional de proteína o pan.',required:['calabacin'],optional:['berenjena','pimiento','cebolla','zanahoria','champinones','huevo','pan','aceite']},
+{id:'legumbres-templadas',title:'Ensalada o salteado templado de legumbres',style:'pan',note:'Legumbre en ración moderada combinada con vegetales.',required:['garbanzos'],optional:['espinacas','tomate','cebolla','pimiento','queso','aceite']},
+{id:'lentejas-ligeras',title:'Lentejas aliñadas o salteadas',style:'pan',note:'Plato nutritivo en formato de cena moderada.',required:['lentejas'],optional:['zanahoria','cebolla','tomate','pimiento','aceite']},
+{id:'alubias-ensalada',title:'Alubias blancas aliñadas',style:'light',note:'Listas en poco tiempo con aliño suave.',required:['alubias'],optional:['cebolla','tomate','atun','pimiento','aceite']},
+{id:'crema-nocturna',title:'Crema o caldo suave de noche',style:'light',note:'Reconfortante y de digestión sencilla.',required:['crema'],optional:['zanahoria','patata','calabacin','puerro','pan','queso']},
+{id:'yogur-cena-rapida',title:'Bol de yogur con toque de despensa',style:'light',note:'Alternativa muy rápida y suave si buscas algo ligero.',required:['yogur'],optional:['pan','leche']}
+];
+
+function buildDinnerSuggestions(){
+const availableItems=items.filter(i=>!i.depleted&&Number(i.quantity)>0);
+if(!availableItems.length)return[];
+
+/* Indexa items disponibles por clave canónica de ingrediente */
+const byKey=new Map();
+for(const it of availableItems){
+const keys=detectIngredientKeys(it.name);
+for(const k of keys){
+if(!byKey.has(k))byKey.set(k,[]);
+byKey.get(k).push(it);
+}
+}
+
+const suggestions=[];
+for(const tpl of DINNER_TEMPLATES){
+const usedMap=new Map();
+let missingRequired=false;
+for(const reqKey of tpl.required){
+const matches=byKey.get(reqKey);
+if(!matches||!matches.length){missingRequired=true;break}
+for(const m of matches)usedMap.set(m.id,m);
+}
+if(missingRequired)continue;
+
+const optionalMatched=[];
+for(const optKey of tpl.optional){
+const matches=byKey.get(optKey)||[];
+for(const m of matches){
+if(!usedMap.has(m.id)){usedMap.set(m.id,m);optionalMatched.push(m)}
+}
+}
+
+/* Limita a un máximo lógico de 4 ingredientes por cena para mantenerla coherente */
+const chosen=[...usedMap.values()].slice(0,4);
+const ingredients=chosen.map(it=>({
+id:it.id,
+name:it.name,
+available:Number(it.quantity),
+unit:it.unit||'ud',
+suggestedQty:suggestedDinnerQty(it)
+}));
+const score=tpl.required.length*10+optionalMatched.length*3+ingredients.length;
+suggestions.push({
+id:tpl.id,
+title:tpl.title,
+style:tpl.style,
+note:tpl.note,
+ingredients,
+score
+});
+}
+
+/* Si hay pocos menús de plantilla, añade combinaciones lógicas directas con alimentos disponibles */
+if(suggestions.length<4){
+for(let i=0;i<availableItems.length;i++){
+const a=availableItems[i];
+const b=availableItems[(i+1)%availableItems.length];
+const pair=a.id===b.id?[a]:[a,b];
+const title=pair.length===1?`${pair[0].name} en ración de cena`:`${pair[0].name} con ${pair[1].name}`;
+suggestions.push({
+id:'auto-'+a.id+'-'+b.id,
+title,
+style:pair.length===1?'light':'pan',
+note:'Combinación generada directamente con existencias disponibles de tu despensa.',
+ingredients:pair.map(it=>({
+id:it.id,
+name:it.name,
+available:Number(it.quantity),
+unit:it.unit||'ud',
+suggestedQty:suggestedDinnerQty(it)
+})),
+score:1+i*0.01
+});
+}
+}
+
+/* Aplica variación determinista o rotatoria al pulsar "Variar ideas" */
+suggestions.sort((a,b)=>{
+const tieBreaker=((a.id.charCodeAt(0)*17+dinnerShuffleSeed)%11)-((b.id.charCodeAt(0)*17+dinnerShuffleSeed)%11);
+return(b.score-a.score)||(tieBreaker*0.25);
+});
+if(dinnerShuffleSeed>0&&suggestions.length>1){
+const offset=dinnerShuffleSeed%suggestions.length;
+return suggestions.slice(offset).concat(suggestions.slice(0,offset));
+}
+return suggestions;
+}
+
+function setDinnerStyle(style){
+dinnerStyle=['all','light','pan'].includes(style)?style:'all';
+document.querySelectorAll('[data-dinner-style]').forEach(btn=>{
+const active=btn.dataset.dinnerStyle===dinnerStyle;
+btn.setAttribute('aria-pressed',String(active));
+btn.className='ds-btn min-h-[38px] px-3 rounded-lg text-xs font-semibold transition cursor-pointer '+(active?'bg-white text-slate-900 shadow-2xs':'text-slate-600 hover:text-slate-900');
+});
+renderDinnerSuggestions();
+}
+
+function setDinnerLimit(val){
+const n=Number(val);
+dinnerLimit=[3,5,8].includes(n)?n:5;
+renderDinnerSuggestions();
+}
+
+function shuffleDinnerSuggestions(){
+dinnerShuffleSeed=(dinnerShuffleSeed+1)%997;
+renderDinnerSuggestions();
+showToast('Nuevas ideas de cena según tu despensa');
+}
+
+/* Abre el modal existente de comidas pre-rellenado como Cena y con ingredientes marcados */
+function prepareDinnerInModal(suggestionId){
+const sug=currentDinnerSuggestions.find(s=>s.id===suggestionId);
+if(!sug){openMealModal();return}
+openMealModal();
+const nameInput=document.getElementById('meal-name');
+const typeSelect=document.getElementById('meal-type');
+if(nameInput)nameInput.value=sug.title;
+if(typeSelect)typeSelect.value='Cena';
+
+const wanted=new Map(sug.ingredients.map(ing=>[ing.id,ing.suggestedQty]));
+document.querySelectorAll('.meal-check').forEach(box=>{
+const shouldCheck=wanted.has(box.value);
+box.checked=shouldCheck;
+if(shouldCheck){
+const qtyInput=document.querySelector(`.meal-qty[data-id="${CSS.escape(box.value)}"]`);
+if(qtyInput){
+const maxVal=Number(qtyInput.max)||wanted.get(box.value);
+const targetQty=Math.min(maxVal,Number(wanted.get(box.value))||1);
+qtyInput.value=String(targetQty);
+}
+}
+});
+}
+
+function renderDinnerSuggestions(){
+const all=buildDinnerSuggestions();
+currentDinnerSuggestions=all;
+setBadge('badge-dinners',all.length);
+const el=document.getElementById('dinner-suggestions-list');
+if(!el)return;
+
+const availableCount=items.filter(i=>!i.depleted&&Number(i.quantity)>0).length;
+if(availableCount===0){
+el.innerHTML='<div class="text-center py-10 rounded-2xl border border-slate-100 bg-slate-50/60 px-4"><div class="w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-500 flex items-center justify-center text-2xl mx-auto mb-3"><i class="ph ph-moon-stars"></i></div><p class="text-sm font-medium text-slate-700">No hay alimentos disponibles para sugerir cenas</p><p class="text-xs text-slate-400 mt-1">Añade alimentos con cantidad en la pestaña Despensa para generar menús de cena.</p></div>';
+return;
+}
+
+const filtered=dinnerStyle==='all'?all:all.filter(s=>s.style===dinnerStyle);
+const list=filtered.slice(0,dinnerLimit);
+if(!list.length){
+el.innerHTML='<p class="text-xs text-slate-400 py-6 text-center">No hay sugerencias para este estilo con las existencias actuales. Prueba «Todas» o «Variar ideas».</p>';
+return;
+}
+
+el.innerHTML=list.map(s=>{
+const styleLabel=s.style==='light'?'Rápida y ligera':'De plato / sartén';
+const styleBadgeClass=s.style==='light'?'bg-emerald-50 text-emerald-700':'bg-indigo-50 text-indigo-700';
+const ingChips=s.ingredients.map(ing=>`<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-white border border-slate-200/80 text-xs text-slate-700"><strong class="font-semibold">${escapeHTML(ing.name)}</strong><span class="text-slate-500">· sug. ${formatQuantity(ing.suggestedQty)} ${escapeHTML(ing.unit)} (disp. ${formatQuantity(ing.available)})</span></span>`).join('');
+return `<article class="animate-row rounded-2xl border border-slate-200/80 bg-slate-50/60 p-3.5">
+<div class="flex items-start justify-between gap-2">
+<div class="min-w-0">
+<h3 class="text-sm font-bold text-slate-900 break-words">${escapeHTML(s.title)}</h3>
+<p class="text-xs text-slate-500 mt-0.5 leading-relaxed">${escapeHTML(s.note)}</p>
+</div>
+<span class="shrink-0 text-[10px] font-semibold rounded-full px-2.5 py-1 ${styleBadgeClass}">${styleLabel}</span>
+</div>
+<div class="flex flex-wrap gap-1.5 mt-3">${ingChips}</div>
+<div class="mt-3 pt-2.5 border-t border-slate-200/60 flex justify-end">
+<button type="button" onclick="prepareDinnerInModal('${escapeHTML(s.id)}')" class="px-3.5 min-h-[42px] rounded-xl bg-blue-600 hover:bg-blue-700 active:bg-blue-700 text-white text-xs font-semibold inline-flex items-center gap-1.5 transition cursor-pointer">
+<i class="ph-bold ph-fork-knife text-sm"></i><span>Registrar cena y descontar</span>
+</button>
+</div>
+</article>`;
+}).join('');
+}
 
 let mealsView='active',editingMealId=null;
 function mealEntries(){return Object.entries(menus||{}).map(([id,m])=>({id,...m})).sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))||Number(b.createdAt||0)-Number(a.createdAt||0))}
@@ -285,6 +586,7 @@ const archiveBtns=isArchive?`<button type="button" onclick="restoreMeal('${sid}'
 return `<article class="rounded-2xl border border-slate-100 bg-slate-50/70 p-3"><div class="flex items-start gap-3">${check}<div class="flex-1 min-w-0"><div class="flex items-start justify-between gap-2"><div class="min-w-0"><p class="text-sm font-semibold text-slate-800 break-words">${name}</p><p class="text-[11px] text-slate-500">${escapeHTML(m.type||'Comida')} · ${escapeHTML(mealDateLabel(m))}</p></div>${badge}</div><p class="text-xs text-slate-600 mt-2 break-words leading-relaxed">${escapeHTML(mealIngredientsText(m))}</p><div class="flex flex-wrap gap-2 mt-3">${editBtn}${archiveBtns}</div></div></div></article>`}
 function renderMenus(){
 renderShopping();
+renderDinnerSuggestions();
 const all=mealEntries(),activeList=all.filter(m=>!m.archived),archiveList=all.filter(m=>m.archived);
 setBadge('badge-meals',activeList.length);setBadge('badge-meals-active',activeList.length);setBadge('badge-meals-archive',archiveList.length);
 document.querySelectorAll('[data-meals-view-btn]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.mealsViewBtn===mealsView)));
