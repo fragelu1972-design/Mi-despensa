@@ -24,16 +24,22 @@ tailwind.config={theme:{extend:{fontFamily:{sans:['Inter','sans-serif']}}}};
 html{-webkit-text-size-adjust:100%}
 body{-webkit-tap-highlight-color:transparent;padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
 button,select,label,input[type=checkbox]{touch-action:manipulation}
+/* Evita el zoom automático de iOS al enfocar campos: mínimo 16px en móvil */
 @media (max-width:639px){
   input[type=text],input[type=number],input[type=date],select{font-size:16px !important}
 }
 .sheet-panel{max-height:90vh;max-height:90dvh;overscroll-behavior:contain;padding-bottom:max(1.25rem,env(safe-area-inset-bottom))}
 .touch-target{min-width:44px;min-height:44px}
 input[type=checkbox]{width:1.2rem;height:1.2rem}
+/* Pestañas: solo se muestra el contenido de la pestaña activa */
+#app-main[data-tab=pantry] .tab-meals,#app-main[data-tab=pantry] .tab-shop,
+#app-main[data-tab=meals] .tab-pantry,#app-main[data-tab=meals] .tab-shop,
+#app-main[data-tab=shop] .tab-pantry,#app-main[data-tab=shop] .tab-meals{display:none !important}
+.tab-btn[aria-selected=true],.mv-btn[aria-selected=true]{background:#fff;color:#0f172a;box-shadow:0 1px 2px rgba(15,23,42,.1)}
 </style>
 </head>
 <body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col items-center py-3 px-2 sm:py-14 sm:px-4 selection:bg-emerald-100 selection:text-emerald-900">
-<main class="w-full sm:max-w-lg bg-white rounded-2xl sm:rounded-3xl shadow-sm border border-slate-200/80 overflow-hidden mb-4">
+<main id="app-main" data-tab="pantry" class="w-full sm:max-w-lg bg-white rounded-2xl sm:rounded-3xl shadow-sm border border-slate-200/80 overflow-hidden mb-4">
 <header class="px-4 sm:px-6 pt-5 sm:pt-7 pb-4 sm:pb-5 border-b border-slate-100">
 <div class="flex items-center justify-between gap-2">
 <div class="flex items-center gap-3 min-w-0">
@@ -47,7 +53,12 @@ input[type=checkbox]{width:1.2rem;height:1.2rem}
 <button type="button" onclick="openRoomModal()" title="Cambiar o unir a otra despensa" aria-label="Cambiar despensa" class="touch-target flex items-center justify-center rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 active:bg-slate-100 transition cursor-pointer"><i class="ph ph-devices text-lg"></i></button>
 </div>
 </div>
-<form id="add-form" class="mt-4 sm:mt-5 flex flex-wrap sm:flex-nowrap gap-2">
+<nav class="mt-4 grid grid-cols-3 gap-1 p-1 bg-slate-100 rounded-2xl" role="tablist" aria-label="Secciones">
+<button type="button" role="tab" data-tab-btn="pantry" aria-selected="true" onclick="setTab('pantry')" class="tab-btn flex items-center justify-center gap-1.5 min-h-[44px] rounded-xl text-xs sm:text-sm font-semibold text-slate-500 transition cursor-pointer"><i class="ph ph-basket text-base"></i><span>Despensa</span></button>
+<button type="button" role="tab" data-tab-btn="meals" aria-selected="false" onclick="setTab('meals')" class="tab-btn flex items-center justify-center gap-1.5 min-h-[44px] rounded-xl text-xs sm:text-sm font-semibold text-slate-500 transition cursor-pointer"><i class="ph ph-fork-knife text-base"></i><span>Comidas</span><span id="badge-meals" class="hidden inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-slate-200 text-slate-600 text-[10px] font-bold">0</span></button>
+<button type="button" role="tab" data-tab-btn="shop" aria-selected="false" onclick="setTab('shop')" class="tab-btn flex items-center justify-center gap-1.5 min-h-[44px] rounded-xl text-xs sm:text-sm font-semibold text-slate-500 transition cursor-pointer"><i class="ph ph-shopping-cart-simple text-base"></i><span>Compra</span><span id="badge-shop" class="hidden inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-amber-100 text-amber-700 text-[10px] font-bold">0</span></button>
+</nav>
+<form id="add-form" class="tab-pantry mt-4 sm:mt-5 flex flex-wrap sm:flex-nowrap gap-2">
 <input type="text" id="food-input" required autocomplete="off" autocapitalize="sentences" enterkeyhint="done" placeholder="Añadir alimento..." class="basis-full sm:basis-0 sm:flex-1 min-w-0 px-4 py-3 bg-slate-50 border border-slate-200 rounded-2xl text-base sm:text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/40 focus:border-emerald-500 focus:bg-white transition">
 <input type="number" inputmode="decimal" id="food-quantity" min="0.01" step="any" value="1" aria-label="Cantidad" title="Cantidad" class="w-20 px-2 py-3 text-center bg-slate-50 border border-slate-200 rounded-2xl text-base sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/40">
 <select id="food-unit" aria-label="Unidad" title="Unidad" class="flex-1 sm:flex-none sm:w-20 min-w-0 px-2 py-3 bg-slate-50 border border-slate-200 rounded-2xl text-base sm:text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/40">
@@ -56,39 +67,28 @@ input[type=checkbox]{width:1.2rem;height:1.2rem}
 <button type="submit" class="px-4 py-3 min-h-[48px] bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white text-sm font-semibold rounded-2xl transition shadow-xs flex items-center justify-center gap-1.5 shrink-0 cursor-pointer"><i class="ph-bold ph-plus text-base"></i><span>Añadir</span></button>
 </form>
 </header>
-<section class="divide-y divide-slate-100" id="food-list" aria-label="Listado de alimentos"></section>
-<section class="px-4 sm:px-6 py-5 border-t border-slate-100" id="menu-section">
-<div class="flex items-center justify-between gap-2 mb-3">
-<div class="min-w-0"><h2 class="text-base font-bold text-slate-900">Mi menú</h2><p class="text-xs text-slate-500">Comidas registradas e ingredientes utilizados</p></div>
-<div class="flex items-center gap-1.5 shrink-0">
-<button type="button" onclick="openDinnerPlanner()" class="px-3 min-h-[44px] bg-indigo-50 hover:bg-indigo-100 active:bg-indigo-100 text-indigo-700 border border-indigo-200/80 text-xs font-semibold rounded-xl transition inline-flex items-center gap-1.5 cursor-pointer"><i class="ph-fill ph-sparkle text-sm"></i><span>Sugerir cena</span></button>
-<button type="button" onclick="openMealModal()" class="px-3 min-h-[44px] bg-blue-600 hover:bg-blue-700 active:bg-blue-700 text-white text-xs font-semibold rounded-xl transition inline-flex items-center gap-1.5 cursor-pointer"><i class="ph-bold ph-plus"></i><span>Registrar<span class="hidden sm:inline"> comida</span></span></button>
+<section class="tab-pantry divide-y divide-slate-100" id="food-list" aria-label="Listado de alimentos"></section>
+<section class="tab-meals px-4 sm:px-6 py-5" id="menu-section">
+<div class="flex items-center justify-between gap-3 mb-3">
+<div class="min-w-0"><h2 class="text-base font-bold text-slate-900">Comidas registradas</h2><p class="text-xs text-slate-500">Al eliminar una comida del registro, se guarda en el Historial: allí puedes verla, editarla o restaurarla.</p></div>
+<button type="button" onclick="openMealModal()" class="px-3 min-h-[44px] bg-blue-600 hover:bg-blue-700 active:bg-blue-700 text-white text-xs font-semibold rounded-xl transition inline-flex items-center gap-1.5 shrink-0"><i class="ph-bold ph-plus"></i><span>Registrar<span class="hidden sm:inline"> comida</span></span></button>
 </div>
+<div class="grid grid-cols-2 gap-1 p-1 bg-slate-100 rounded-xl mb-3" role="tablist" aria-label="Vista de comidas">
+<button type="button" role="tab" data-meals-view-btn="active" aria-selected="true" onclick="setMealsView('active')" class="mv-btn flex items-center justify-center gap-1.5 min-h-[40px] rounded-lg text-xs font-semibold text-slate-500 transition cursor-pointer"><i class="ph ph-fork-knife text-sm"></i><span>Registro</span><span id="badge-meals-active" class="hidden inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-slate-200 text-slate-600 text-[10px] font-bold">0</span></button>
+<button type="button" role="tab" data-meals-view-btn="archive" aria-selected="false" onclick="setMealsView('archive')" class="mv-btn flex items-center justify-center gap-1.5 min-h-[40px] rounded-lg text-xs font-semibold text-slate-500 transition cursor-pointer"><i class="ph ph-archive text-sm"></i><span>Historial</span><span id="badge-meals-archive" class="hidden inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-slate-200 text-slate-600 text-[10px] font-bold">0</span></button>
 </div>
 <div id="menu-list" class="space-y-3"><p class="text-xs text-slate-400">Todavía no hay comidas registradas.</p></div>
 </section>
 
-<!-- Sugeridor inteligente de cenas -->
-<div id="dinner-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-[2px] flex items-end sm:items-center justify-center sm:p-4">
-<div class="sheet-panel animate-sheet bg-white w-full sm:max-w-md overflow-y-auto rounded-t-3xl sm:rounded-3xl shadow-xl border border-slate-200 p-5 sm:p-6">
-<div class="flex items-center justify-between mb-3">
-<div class="flex items-center gap-2.5">
-<div class="w-9 h-9 rounded-xl bg-indigo-100 text-indigo-600 flex items-center justify-center shrink-0"><i class="ph-fill ph-moon-stars text-lg"></i></div>
-<div><h2 class="text-base font-bold text-slate-900 leading-tight">Propuesta de cena</h2><p class="text-[11px] text-slate-500">Combinación equilibrada con tu despensa</p></div>
+<!-- Lista de la compra -->
+<section class="tab-shop px-4 sm:px-6 py-5" id="shop-section">
+<div class="flex items-center justify-between gap-3 mb-2">
+<div class="min-w-0"><h2 class="text-base font-bold text-slate-900">Lista de la compra</h2><p class="text-xs text-slate-500">Productos agotados o a punto de agotarse</p></div>
+<button type="button" id="copy-shop-btn" onclick="copyShoppingList()" class="px-3 min-h-[44px] bg-slate-100 hover:bg-slate-200 active:bg-slate-200 text-slate-700 text-xs font-semibold rounded-xl transition inline-flex items-center gap-1.5 shrink-0 disabled:opacity-40 disabled:pointer-events-none"><i class="ph ph-share-network text-base"></i><span>Compartir</span></button>
 </div>
-<button type="button" onclick="closeDinnerPlanner()" aria-label="Cerrar" class="touch-target flex items-center justify-center text-slate-400 hover:bg-slate-100 rounded-xl cursor-pointer"><i class="ph ph-x text-lg"></i></button>
-</div>
-
-<div id="dinner-content" class="space-y-3 my-3"></div>
-
-<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-3 border-t border-slate-100">
-<button type="button" id="next-dinner-btn" onclick="cycleDinnerSuggestion()" class="px-3.5 min-h-[44px] bg-slate-100 hover:bg-slate-200 active:bg-slate-200 text-slate-700 text-xs font-semibold rounded-xl transition inline-flex items-center justify-center gap-1.5 cursor-pointer"><i class="ph-bold ph-arrows-clockwise"></i><span>Otra idea</span></button>
-<div class="grid grid-cols-2 sm:flex items-center gap-2">
-<button type="button" onclick="closeDinnerPlanner()" class="px-3.5 min-h-[44px] text-xs font-semibold text-slate-600 rounded-xl hover:bg-slate-100 cursor-pointer">Cerrar</button>
-<button type="button" id="apply-dinner-btn" onclick="applyDinnerSuggestion()" class="px-4 min-h-[44px] bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-700 text-white text-xs font-semibold rounded-xl transition inline-flex items-center justify-center gap-1.5 cursor-pointer"><i class="ph-bold ph-check"></i><span>Usar este menú</span></button>
-</div>
-</div>
-</div></div>
+<div id="shop-list" class="divide-y divide-slate-100"></div>
+<p class="text-[11px] text-slate-400 mt-4 leading-relaxed">Un producto aparece como «Queda poco» cuando le queda el 25 % o menos de lo que añadiste o repusiste la última vez. Puedes fijar tu propio aviso con el lápiz (✎) en la pestaña Despensa.</p>
+</section>
 
 <!-- Registrar comida (hoja inferior en móvil) -->
 <div id="meal-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-[2px] flex items-end sm:items-center justify-center sm:p-4">
@@ -103,7 +103,20 @@ input[type=checkbox]{width:1.2rem;height:1.2rem}
 </form>
 </div></div>
 
-<!-- Editar cantidad -->
+<!-- Editar comida (registro o historial) -->
+<div id="meal-edit-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-[2px] flex items-end sm:items-center justify-center sm:p-4">
+<div class="sheet-panel animate-sheet bg-white w-full sm:max-w-md overflow-y-auto rounded-t-3xl sm:rounded-3xl shadow-xl border border-slate-200 p-5 sm:p-6">
+<div class="flex items-center justify-between mb-4"><h2 class="text-base font-bold text-slate-900">Editar comida</h2><button type="button" onclick="closeMealEditModal()" aria-label="Cerrar" class="touch-target flex items-center justify-center text-slate-400 hover:bg-slate-100 rounded-xl"><i class="ph ph-x text-lg"></i></button></div>
+<form id="meal-edit-form" class="space-y-3">
+<div><label class="block text-xs font-medium text-slate-700 mb-1" for="me-name">Nombre del plato</label><input id="me-name" required maxlength="80" class="w-full px-3.5 py-3 bg-slate-50 border border-slate-200 rounded-xl text-base sm:text-sm"></div>
+<div class="grid grid-cols-2 gap-3"><div><label class="block text-xs font-medium text-slate-700 mb-1" for="me-date">Fecha</label><input id="me-date" type="date" required class="w-full min-w-0 px-3 py-3 bg-slate-50 border border-slate-200 rounded-xl text-base sm:text-sm"></div><div><label class="block text-xs font-medium text-slate-700 mb-1" for="me-type">Tipo</label><select id="me-type" class="w-full min-w-0 px-3 py-3 bg-slate-50 border border-slate-200 rounded-xl text-base sm:text-sm"><option value="Comida">Comida</option><option value="Cena">Cena</option><option value="Desayuno">Desayuno</option><option value="Otro">Otro</option></select></div></div>
+<div><p class="block text-xs font-medium text-slate-700 mb-1">Ingredientes utilizados</p><p id="me-ingredients" class="text-xs text-slate-600 leading-relaxed bg-slate-50 border border-slate-100 rounded-xl p-3"></p></div>
+<p class="text-[11px] text-slate-500">Editar la comida no cambia las cantidades de la despensa.</p>
+<div class="flex flex-col-reverse sm:flex-row sm:justify-end gap-2 pt-2"><button type="button" onclick="closeMealEditModal()" class="px-4 min-h-[44px] text-sm sm:text-xs font-semibold text-slate-600 rounded-xl hover:bg-slate-100">Cancelar</button><button type="submit" class="px-4 min-h-[44px] text-sm sm:text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-xl">Guardar cambios</button></div>
+</form>
+</div></div>
+
+<!-- Editar cantidad (sustituye a los prompt() del navegador) -->
 <div id="edit-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-[2px] flex items-end sm:items-center justify-center sm:p-4">
 <div class="sheet-panel animate-sheet bg-white w-full sm:max-w-sm overflow-y-auto rounded-t-3xl sm:rounded-3xl shadow-xl border border-slate-200 p-5 sm:p-6">
 <div class="flex items-center justify-between mb-4"><h2 id="edit-title" class="text-base font-bold text-slate-900 truncate pr-2">Editar cantidad</h2><button type="button" onclick="closeEditModal()" aria-label="Cerrar" class="touch-target flex items-center justify-center text-slate-400 hover:bg-slate-100 rounded-xl shrink-0"><i class="ph ph-x text-lg"></i></button></div>
@@ -112,13 +125,14 @@ input[type=checkbox]{width:1.2rem;height:1.2rem}
 <div><label class="block text-xs font-medium text-slate-700 mb-1" for="edit-qty">Cantidad</label><input id="edit-qty" type="number" inputmode="decimal" min="0" step="any" required class="w-full px-3.5 py-3 bg-slate-50 border border-slate-200 rounded-xl text-base sm:text-sm"></div>
 <div><label class="block text-xs font-medium text-slate-700 mb-1" for="edit-unit">Unidad</label><select id="edit-unit" class="w-full px-3 py-3 bg-slate-50 border border-slate-200 rounded-xl text-base sm:text-sm"><option value="ud">ud.</option><option value="g">g</option><option value="kg">kg</option><option value="ml">ml</option><option value="L">L</option><option value="unidad">unidad</option></select></div>
 </div>
-<p class="text-[11px] text-slate-500">Si pones 0, el alimento quedará marcado como gastado.</p>
+<div><label class="block text-xs font-medium text-slate-700 mb-1" for="edit-min">Aviso de poco stock (opcional)</label><input id="edit-min" type="number" inputmode="decimal" min="0" step="any" placeholder="Automático (25 %)" class="w-full px-3.5 py-3 bg-slate-50 border border-slate-200 rounded-xl text-base sm:text-sm"></div>
+<p class="text-[11px] text-slate-500">Si pones 0 de cantidad, el alimento quedará marcado como gastado. Con el aviso, pasará a la lista de la compra cuando quede esa cantidad o menos (en la unidad elegida).</p>
 <div class="flex flex-col-reverse sm:flex-row sm:justify-end gap-2 pt-2"><button type="button" onclick="closeEditModal()" class="px-4 min-h-[44px] text-sm sm:text-xs font-semibold text-slate-600 rounded-xl hover:bg-slate-100">Cancelar</button><button type="submit" class="px-4 min-h-[44px] text-sm sm:text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl">Guardar</button></div>
 </form>
 </div></div>
 
-<div id="empty-state" class="hidden py-14 px-6 text-center"><div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center text-2xl mx-auto mb-3"><i class="ph ph-list-checks"></i></div><p class="text-sm font-medium text-slate-700">No hay alimentos en tu lista</p><p class="text-xs text-slate-400 mt-1">Escribe arriba cualquier producto para empezar.</p></div>
-<footer id="list-footer" class="px-4 sm:px-6 py-3 bg-slate-50/80 border-t border-slate-100 grid grid-cols-2 sm:flex sm:flex-wrap items-center sm:justify-between gap-2 text-xs">
+<div id="empty-state" class="tab-pantry hidden py-14 px-6 text-center"><div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center text-2xl mx-auto mb-3"><i class="ph ph-list-checks"></i></div><p class="text-sm font-medium text-slate-700">No hay alimentos en tu lista</p><p class="text-xs text-slate-400 mt-1">Escribe arriba cualquier producto para empezar.</p></div>
+<footer id="list-footer" class="tab-pantry px-4 sm:px-6 py-3 bg-slate-50/80 border-t border-slate-100 grid grid-cols-2 sm:flex sm:flex-wrap items-center sm:justify-between gap-2 text-xs">
 <button id="uncheck-all-btn" onclick="uncheckAll()" class="text-slate-600 hover:text-emerald-700 font-medium min-h-[44px] px-2.5 rounded-xl hover:bg-emerald-50 active:bg-emerald-50 transition inline-flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-40 disabled:pointer-events-none"><i class="ph ph-arrow-counter-clockwise text-sm"></i><span>Desmarcar todos</span></button>
 <button id="clear-depleted-btn" onclick="clearDepleted()" class="text-slate-500 hover:text-rose-600 font-medium min-h-[44px] px-2.5 rounded-xl hover:bg-rose-50 active:bg-rose-50 transition inline-flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-40 disabled:pointer-events-none"><i class="ph ph-trash text-sm"></i><span>Borrar gastados</span></button>
 </footer>
@@ -135,7 +149,7 @@ input[type=checkbox]{width:1.2rem;height:1.2rem}
 <div class="grid grid-cols-2 sm:flex items-center gap-2"><button type="button" onclick="copyShareLink()" class="px-3 min-h-[44px] bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm sm:text-xs font-semibold rounded-xl transition cursor-pointer">Copiar enlace</button><button type="submit" class="px-4 min-h-[44px] bg-emerald-600 hover:bg-emerald-700 text-white text-sm sm:text-xs font-semibold rounded-xl transition cursor-pointer">Conectar</button></div></div></form>
 </div></div>
 
-<!-- Aviso flotante -->
+<!-- Aviso flotante (siempre visible al hacer scroll) -->
 <div id="toast-banner" role="status" aria-live="polite" style="bottom:max(1rem,env(safe-area-inset-bottom))" class="hidden fixed left-4 right-4 sm:left-1/2 sm:right-auto sm:-translate-x-1/2 sm:max-w-sm z-[60] px-4 py-3 rounded-2xl bg-slate-900 text-white text-sm font-medium shadow-lg flex items-center justify-between gap-3"><span id="toast-message">Enlace copiado al portapapeles</span><i class="ph-bold ph-check text-sm text-emerald-400 shrink-0"></i></div>
 
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
@@ -161,8 +175,6 @@ const DEFAULT_ITEMS=[
 {id:'init-6',name:'Aceite de oliva',depleted:true,createdAt:10001,updatedAt:10001}
 ];
 let session={code:'',blobId:''},items=[],baseItems=[],cloudRecords={},menus={},lastUpdatedAt=0,isWriting=false,pendingPush=false,pantryRef=null,realtimeListener=null,databaseReady=false,editingId=null;
-let dinnerSuggestions=[],currentDinnerIndex=0;
-
 function firebaseConfigured(){return FIREBASE_CONFIG.apiKey!=='TU_API_KEY'&&FIREBASE_CONFIG.projectId!=='TU_PROYECTO'&&FIREBASE_CONFIG.appId!=='TU_APP_ID'&&!FIREBASE_CONFIG.databaseURL.includes('TU_PROYECTO')}
 async function initializeFirebase(){
 if(!firebaseConfigured()){setSyncStatus('offline','Falta configurar Firebase');showToast('Falta la configuración de Firebase');return false}
@@ -181,385 +193,14 @@ try{const raw=localStorage.getItem(STORAGE_SESSION_KEY);if(raw){const parsed=JSO
 const fresh={code:generateRandomCode(),blobId:generateRoomId()};saveSession(fresh);return fresh
 }
 function getStorageKey(){return STORAGE_ITEMS_PREFIX+(session.blobId||session.code)}
-function loadLocalState(){try{const raw=localStorage.getItem(getStorageKey());if(raw){const parsed=JSON.parse(raw);if(parsed&&Array.isArray(parsed.items)){lastUpdatedAt=Number(parsed.updatedAt)||0;baseItems=parsed.items.map(x=>({...x}));return parsed.items}}}catch(e){}if(session.blobId){lastUpdatedAt=0;return[]}const seeded=DEFAULT_ITEMS.map(item=>({...item,quantity:1,unit:'ud'}));lastUpdatedAt=Date.now();saveLocalState(seeded,lastUpdatedAt);return seeded}
-function saveLocalState(list,timestamp=Date.now()){lastUpdatedAt=timestamp;try{localStorage.setItem(getStorageKey(),JSON.stringify({updatedAt:lastUpdatedAt,items:list}))}catch(e){}}
+function loadLocalState(){try{const raw=localStorage.getItem(getStorageKey());if(raw){const parsed=JSON.parse(raw);if(parsed&&Array.isArray(parsed.items)){lastUpdatedAt=Number(parsed.updatedAt)||0;baseItems=parsed.items.map(x=>({...x}));menus=(parsed.menus&&typeof parsed.menus==='object'&&!Array.isArray(parsed.menus))?parsed.menus:{};return parsed.items}}}catch(e){}if(session.blobId){lastUpdatedAt=0;return[]}const seeded=DEFAULT_ITEMS.map(item=>({...item,quantity:1,unit:'ud'}));lastUpdatedAt=Date.now();saveLocalState(seeded,lastUpdatedAt);return seeded}
+function saveLocalState(list,timestamp=Date.now()){lastUpdatedAt=timestamp;try{localStorage.setItem(getStorageKey(),JSON.stringify({updatedAt:lastUpdatedAt,items:list,menus:menus||{}}))}catch(e){}}
 function setSyncStatus(status,customTitle){const dot=document.getElementById('sync-dot');if(!dot)return;dot.className='w-2 h-2 rounded-full transition-colors ';if(status==='synced'){dot.className+='bg-emerald-500';dot.title=customTitle||'Sincronizado en tiempo real'}else if(status==='syncing'){dot.className+='bg-amber-400 animate-pulse';dot.title=customTitle||'Sincronizando...'}else{dot.className+='bg-rose-400';dot.title=customTitle||'Sin conexión o Firebase sin configurar'}}
 function showToast(msg){const banner=document.getElementById('toast-banner'),text=document.getElementById('toast-message');if(!banner||!text)return;text.textContent=msg;banner.classList.remove('hidden');clearTimeout(window._toastTimer);window._toastTimer=setTimeout(()=>banner.classList.add('hidden'),3200)}
 function escapeHTML(str){const div=document.createElement('div');div.textContent=str;return div.innerHTML}
 function formatQuantity(value){return Number(value).toLocaleString('es-ES',{maximumFractionDigits:3})}
 function unitLabel(unit){return unit||'ud'}
-function recordsToItems(records){return Object.values(records||{}).filter(r=>r&&!r.deleted&&r.id&&r.name).map(r=>({id:r.id,name:r.name,quantity:Number.isFinite(Number(r.quantity))?Number(r.quantity):1,unit:r.unit||'ud',depleted:!!r.depleted,createdAt:Number(r.createdAt)||0,updatedAt:Number(r.updatedAt)||0}))}
-
-/* ============================================================================
-   MOTOR DE CREACIÓN LÓGICA DE MENÚS DE CENA
-   ============================================================================ */
-function normalizeText(str){
-  return String(str||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();
-}
-
-const FOOD_TAXONOMY = [
-  { group: 'egg', label: 'Proteína (Huevo)', keywords: ['huevo', 'huevos', 'clara', 'claras'] },
-  { group: 'fish', label: 'Proteína (Pescado/Marisco)', keywords: ['atun', 'salmon', 'merluza', 'bacalao', 'pescado', 'sardina', 'caballa', 'gamba', 'langostino', 'calamar', 'sepia', 'lubina', 'dorada', 'trucha', 'mejillon', 'palitos de cangrejo', 'surimi'] },
-  { group: 'poultry', label: 'Proteína (Ave)', keywords: ['pollo', 'pechuga', 'pavo', 'muslo', 'contramuslo', 'alitas'] },
-  { group: 'meat', label: 'Proteína (Carne)', keywords: ['ternera', 'cerdo', 'lomo', 'solomillo', 'carne picada', 'hamburguesa', 'jamon', 'bacon', 'beicon', 'chorizo', 'salchicha', 'fuet', 'pavo cocido', 'york', 'lacón', 'lacon'] },
-  { group: 'legume', label: 'Legumbre', keywords: ['lenteja', 'garbanzo', 'alubia', 'judia blanca', 'judia pinta', 'frijol', 'soja', 'edamame', 'hummus'] },
-  { group: 'cheese', label: 'Lácteo salado / Queso', keywords: ['queso', 'mozzarella', 'parmesano', 'feta', 'requeson', 'queso fresco', 'burgos', 'cheddar', 'rallado', 'philadelphia', 'crema de queso'] },
-  { group: 'tofu', label: 'Proteína vegetal', keywords: ['tofu', 'seitan', 'tempeh', 'heura'] },
-  { group: 'veggie', label: 'Verdura / Hortaliza', keywords: ['tomate', 'lechuga', 'espinaca', 'calabacin', 'berenjena', 'pimiento', 'cebolla', 'zanahoria', 'brocoli', 'coliflor', 'champinon', 'seta', 'esparrago', 'judia verde', 'pepino', 'acelga', 'puerro', 'calabaza', 'rucula', 'canonigo', 'ensalada', 'repollo', 'col', 'guisante', 'alcachofa', 'aguacate', 'remolacha'] },
-  { group: 'bread', label: 'Pan / Masa', keywords: ['pan', 'pan de molde', 'tostada', 'biscote', 'tortita', 'fajita', 'wrap', 'pita', 'base de pizza', 'hojaldre', 'empanadilla', 'chapata', 'baguette'] },
-  { group: 'potato', label: 'Tubérculo', keywords: ['patata', 'boniato', 'batata'] },
-  { group: 'grain', label: 'Cereal / Pasta', keywords: ['arroz', 'pasta', 'macarron', 'espagueti', 'tallarin', 'fideo', 'cuscus', 'quinoa', 'avena', 'gnocchi', 'noqui'] },
-  { group: 'fat', label: 'Grasa / Aliño', keywords: ['aceite', 'aove', 'mantequilla', 'margarina', 'mayonesa', 'vinagre', 'salsa de soja', 'pesto', 'tomate frito', 'nata'] },
-  { group: 'aromatic', label: 'Condimento / Base', keywords: ['ajo', 'perejil', 'oregano', 'limon', 'lima', 'aceituna', 'alcaparra', 'maiz'] },
-  { group: 'dairy_sweet', label: 'Lácteo / Desayuno', keywords: ['leche', 'yogur', 'kefir', 'batido', 'bebida vegetal', 'avena bebida', 'soja bebida'] },
-  { group: 'fruit', label: 'Fruta / Fruto seco', keywords: ['manzana', 'platano', 'naranja', 'mandarina', 'pera', 'fresa', 'kiwi', 'pina', 'melon', 'sandia', 'uva', 'melocoton', 'nuez', 'nueces', 'almendra', 'pasas'] },
-  { group: 'sweet', label: 'Dulce / No cena', keywords: ['galleta', 'chocolate', 'cacao', 'azucar', 'mermelada', 'miel', 'bollo', 'magdalena', 'cereal', 'cafe', 'te', 'infusion', 'zumo', 'refresco'] }
-];
-
-function classifyIngredient(item){
-  const norm = normalizeText(item.name);
-  for(const rule of FOOD_TAXONOMY){
-    if(rule.keywords.some(kw => norm === kw || norm.includes(kw))){
-      return { ...item, group: rule.group, groupLabel: rule.label };
-    }
-  }
-  return { ...item, group: 'other', groupLabel: 'Otro ingrediente' };
-}
-
-function suggestPortion(item){
-  const qty = Number(item.quantity) || 1;
-  const unit = (item.unit || 'ud').toLowerCase();
-  const g = item.group;
-
-  if(unit === 'g'){
-    if(g === 'fat') return Math.min(qty, 15);
-    if(g === 'cheese') return Math.min(qty, 40);
-    if(g === 'grain' || g === 'legume') return Math.min(qty, 80);
-    if(g === 'poultry' || g === 'meat' || g === 'fish' || g === 'tofu') return Math.min(qty, 150);
-    if(g === 'veggie' || g === 'potato') return Math.min(qty, 150);
-    return Math.min(qty, 100);
-  }
-  if(unit === 'kg'){
-    if(g === 'poultry' || g === 'meat' || g === 'fish' || g === 'veggie' || g === 'potato') return Math.min(qty, 0.15);
-    if(g === 'grain' || g === 'legume') return Math.min(qty, 0.08);
-    return Math.min(qty, 0.1);
-  }
-  if(unit === 'ml'){
-    if(g === 'fat') return Math.min(qty, 15);
-    return Math.min(qty, 150);
-  }
-  if(unit === 'l'){
-    if(g === 'fat') return Math.min(qty, 0.02);
-    return Math.min(qty, 0.2);
-  }
-  // Unidades ('ud' o 'unidad')
-  if(g === 'egg') return Math.min(qty, 2);
-  if(g === 'bread') return Math.min(qty, 2);
-  if(g === 'fat') return Math.min(qty, 0.05);
-  return Math.min(qty, 1);
-}
-
-function isSavoryCompatible(item){
-  return !['sweet', 'dairy_sweet'].includes(item.group);
-}
-
-function generateDinnerIdeas(availableItems){
-  const classified = availableItems.map(classifyIngredient);
-  const byGroup = {};
-  classified.forEach(item => {
-    if(!byGroup[item.group]) byGroup[item.group] = [];
-    byGroup[item.group].push(item);
-  });
-
-  const pick = (groups, excludeIds = new Set()) => {
-    for(const g of groups){
-      const found = (byGroup[g] || []).find(x => !excludeIds.has(x.id));
-      if(found) return found;
-    }
-    return null;
-  };
-
-  const pickMany = (groups, max, excludeIds = new Set()) => {
-    const res = [];
-    for(const g of groups){
-      for(const item of (byGroup[g] || [])){
-        if(!excludeIds.has(item.id) && res.length < max){
-          res.push(item);
-          excludeIds.add(item.id);
-        }
-      }
-    }
-    return res;
-  };
-
-  const oil = pick(['fat']);
-  const ideas = [];
-  const usedSignatures = new Set();
-
-  const registerIdea = (title, tag, reason, rawIngredients) => {
-    const unique = [];
-    const seen = new Set();
-    for(const ing of rawIngredients){
-      if(ing && !seen.has(ing.id)){
-        seen.add(ing.id);
-        unique.push({
-          id: ing.id,
-          name: ing.name,
-          unit: ing.unit || 'ud',
-          groupLabel: ing.groupLabel,
-          quantity: suggestPortion(ing)
-        });
-      }
-    }
-    if(unique.length < 1) return;
-    const sig = title + '|' + unique.map(u => u.id).sort().join(',');
-    if(usedSignatures.has(sig)) return;
-    usedSignatures.add(sig);
-    ideas.push({ title, tag, reason, ingredients: unique });
-  };
-
-  // 1. Huevos + Verdura/Patata -> Tortilla o revuelto ligero (Cena clásica ideal)
-  const eggs = byGroup['egg'] || [];
-  if(eggs.length){
-    const egg = eggs[0];
-    const veggies = pickMany(['veggie', 'potato'], 2, new Set([egg.id]));
-    const cheese = pick(['cheese'], new Set([egg.id]));
-    if(veggies.length){
-      const vegNames = veggies.map(v => v.name.toLowerCase()).join(' y ');
-      registerIdea(
-        `Tortilla o revuelto de ${vegNames}`,
-        'Cena ligera y proteica',
-        'Combina proteína de fácil digestión (huevo) con vegetales, ideal para la noche sin pesadez.',
-        [egg, ...veggies, cheese, oil]
-      );
-    }
-    const bread = pick(['bread'], new Set([egg.id]));
-    if(bread){
-      const veg = pick(['veggie'], new Set([egg.id, bread.id]));
-      registerIdea(
-        `Tosta de ${bread.name.toLowerCase()} con huevo${veg ? ' y ' + veg.name.toLowerCase() : ''}`,
-        'Cena rápida (10 min)',
-        'Equilibrio entre hidrato complejo de absorción lenta, proteína completa y fibra.',
-        [bread, egg, veg, oil]
-      );
-    }
-    if(!veggies.length && !bread){
-      registerIdea(
-        `Huevos a la plancha o tortilla francesa${cheese ? ' con ' + cheese.name.toLowerCase() : ''}`,
-        'Cena sencilla',
-        'Opción rápida con proteína de alto valor biológico.',
-        [egg, cheese, oil]
-      );
-    }
-  }
-
-  // 2. Proteína magra (Ave, Pescado, Carne o Tofu) + Verduras
-  const mainProteins = [...(byGroup['fish']||[]), ...(byGroup['poultry']||[]), ...(byGroup['tofu']||[]), ...(byGroup['meat']||[])];
-  for(const prot of mainProteins){
-    const used = new Set([prot.id]);
-    const veggies = pickMany(['veggie'], 2, used);
-    const sideCarb = pick(['potato', 'grain', 'bread'], used);
-    if(veggies.length){
-      const vegText = veggies.map(v => v.name.toLowerCase()).join(' y ');
-      registerIdea(
-        `${prot.name} con salteado de ${vegText}`,
-        'Plato completo de cena',
-        'Sigue la regla del plato saludable nocturno: proteína magra como base y abundante verdura.',
-        [prot, ...veggies, oil]
-      );
-    }
-    if(sideCarb){
-      const oneVeg = pick(['veggie'], used);
-      registerIdea(
-        `${prot.name} con ${sideCarb.name.toLowerCase()}${oneVeg ? ' y ' + oneVeg.name.toLowerCase() : ''}`,
-        'Cena saciante',
-        'Aporta energía moderada junto con proteína para evitar picoteos nocturnos.',
-        [prot, sideCarb, oneVeg, oil]
-      );
-    }
-  }
-
-  // 3. Ensaladas completas o platos fríos con legumbres / pescado / queso
-  const freshVeggies = pickMany(['veggie'], 3, new Set());
-  if(freshVeggies.length >= 2){
-    const used = new Set(freshVeggies.map(v => v.id));
-    const saladProtein = pick(['fish', 'legume', 'cheese', 'egg', 'poultry'], used);
-    if(saladProtein){
-      const extra = pick(['fruit', 'aromatic'], used);
-      registerIdea(
-        `Ensalada completa de ${freshVeggies.slice(0,2).map(v=>v.name.toLowerCase()).join(', ')} y ${saladProtein.name.toLowerCase()}`,
-        'Cena fresca y digestiva',
-        'Mezcla lógica en frío: hortalizas ricas en agua y fibra acompañadas de proteína.',
-        [...freshVeggies.slice(0,2), saladProtein, extra, oil]
-      );
-    }
-  }
-
-  // 4. Bocadillo / Wrap / Sándwich caliente equilibrado
-  const breads = byGroup['bread'] || [];
-  for(const br of breads){
-    const used = new Set([br.id]);
-    const filling = pick(['poultry', 'fish', 'meat', 'cheese', 'legume', 'egg'], used);
-    const veg = pick(['veggie'], used);
-    if(filling){
-      registerIdea(
-        `Sándwich o tosta de ${filling.name.toLowerCase()}${veg ? ' con ' + veg.name.toLowerCase() : ''}`,
-        'Cena informal equilibrada',
-        'Combina el cereal del pan con proteína y un toque vegetal para hacerlo más jugoso y nutritivo.',
-        [br, filling, veg, oil]
-      );
-    }
-  }
-
-  // 5. Plato único de Cereal / Pasta / Legumbre con verduras o proteína
-  const bases = [...(byGroup['grain']||[]), ...(byGroup['legume']||[])];
-  for(const base of bases){
-    const used = new Set([base.id]);
-    const companion = pick(['veggie', 'fish', 'poultry', 'cheese', 'egg'], used);
-    const second = pick(['veggie', 'aromatic'], used);
-    if(companion){
-      registerIdea(
-        `${base.name} salteado con ${companion.name.toLowerCase()}${second ? ' y ' + second.name.toLowerCase() : ''}`,
-        'Plato único',
-        'Ración moderada de hidrato combinada con ingredientes salados compatibles.',
-        [base, companion, second, oil]
-      );
-    }
-  }
-
-  // 6. Cena dulce/ligera si solo hay lácteos y fruta (ej. yogur + fruta)
-  const dairy = pick(['dairy_sweet']);
-  const fruit = pick(['fruit']);
-  if(dairy && fruit){
-    registerIdea(
-      `Bol ligero de ${dairy.name.toLowerCase()} con ${fruit.name.toLowerCase()}`,
-      'Cena ultra ligera',
-      'Opción suave cuando buscas algo muy ligero antes de dormir.',
-      [dairy, fruit]
-    );
-  }
-
-  // 7. Respaldo lógico si hay ingredientes salados no clasificados pero compatibles
-  if(!ideas.length){
-    const savory = classified.filter(isSavoryCompatible).slice(0, 3);
-    if(savory.length >= 2){
-      registerIdea(
-        `Salteado casero de ${savory.map(s => s.name.toLowerCase()).join(' y ')}`,
-        'Aprovechamiento de despensa',
-        'Combinación salada coherente con los productos disponibles actualmente.',
-        savory
-      );
-    } else if(savory.length === 1){
-      registerIdea(
-        `Ración sencilla de ${savory[0].name.toLowerCase()}`,
-        'Opción disponible',
-        'Hay pocos ingredientes en la despensa; esta es la alternativa más directa.',
-        [savory[0]]
-      );
-    }
-  }
-
-  return ideas;
-}
-
-function openDinnerPlanner(){
-  const available = items.filter(x => !x.depleted && Number(x.quantity) > 0);
-  const modal = document.getElementById('dinner-modal');
-  const content = document.getElementById('dinner-content');
-  const nextBtn = document.getElementById('next-dinner-btn');
-  const applyBtn = document.getElementById('apply-dinner-btn');
-
-  if(!available.length){
-    dinnerSuggestions = [];
-    content.innerHTML = `<div class="rounded-2xl bg-slate-50 border border-slate-100 p-4 text-center">
-      <p class="text-sm font-medium text-slate-700">Tu despensa está vacía</p>
-      <p class="text-xs text-slate-500 mt-1">Añade algunos alimentos arriba para que pueda diseñar un menú de cena lógico.</p>
-    </div>`;
-    nextBtn.classList.add('hidden');
-    applyBtn.classList.add('hidden');
-    modal.classList.remove('hidden');
-    return;
-  }
-
-  dinnerSuggestions = generateDinnerIdeas(available);
-  currentDinnerIndex = 0;
-
-  if(!dinnerSuggestions.length){
-    content.innerHTML = `<div class="rounded-2xl bg-amber-50/70 border border-amber-100 p-4">
-      <p class="text-sm font-semibold text-amber-900">No encuentro una mezcla salada lógica</p>
-      <p class="text-xs text-amber-800/80 mt-1">Los productos actuales parecen ser solo condimentos o dulces sueltos. Añade alguna base (huevos, verduras, pan, carne, pescado o legumbres).</p>
-    </div>`;
-    nextBtn.classList.add('hidden');
-    applyBtn.classList.add('hidden');
-  } else {
-    nextBtn.classList.toggle('hidden', dinnerSuggestions.length <= 1);
-    applyBtn.classList.remove('hidden');
-    renderCurrentDinnerSuggestion();
-  }
-  modal.classList.remove('hidden');
-}
-
-function renderCurrentDinnerSuggestion(){
-  const content = document.getElementById('dinner-content');
-  const idea = dinnerSuggestions[currentDinnerIndex];
-  if(!idea) return;
-
-  const counterBadge = dinnerSuggestions.length > 1
-    ? `<span class="text-[11px] font-medium text-slate-400">Idea ${currentDinnerIndex + 1} de ${dinnerSuggestions.length}</span>`
-    : '';
-
-  content.innerHTML = `
-    <div class="rounded-2xl border border-indigo-100 bg-indigo-50/40 p-4 space-y-3 animate-row">
-      <div class="flex items-center justify-between gap-2">
-        <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-100 text-indigo-700">${escapeHTML(idea.tag)}</span>
-        ${counterBadge}
-      </div>
-      <div>
-        <h3 class="text-base font-bold text-slate-900 leading-snug">${escapeHTML(idea.title)}</h3>
-        <p class="text-xs text-slate-600 mt-1 leading-relaxed">${escapeHTML(idea.reason)}</p>
-      </div>
-      <div class="bg-white rounded-xl border border-slate-200/70 p-3 space-y-2">
-        <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Ingredientes sugeridos de tu stock</p>
-        <ul class="divide-y divide-slate-100">
-          ${idea.ingredients.map(ing => `
-            <li class="py-1.5 first:pt-0 last:pb-0 flex items-center justify-between gap-2 text-xs">
-              <div class="min-w-0">
-                <span class="font-medium text-slate-800 block truncate">${escapeHTML(ing.name)}</span>
-                <span class="text-[10px] text-slate-400">${escapeHTML(ing.groupLabel)}</span>
-              </div>
-              <span class="font-semibold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded-lg shrink-0">${formatQuantity(ing.quantity)} ${escapeHTML(ing.unit)}</span>
-            </li>
-          `).join('')}
-        </ul>
-      </div>
-    </div>
-  `;
-}
-
-function cycleDinnerSuggestion(){
-  if(dinnerSuggestions.length <= 1) return;
-  currentDinnerIndex = (currentDinnerIndex + 1) % dinnerSuggestions.length;
-  renderCurrentDinnerSuggestion();
-}
-
-function closeDinnerPlanner(){
-  document.getElementById('dinner-modal').classList.add('hidden');
-}
-
-function applyDinnerSuggestion(){
-  const idea = dinnerSuggestions[currentDinnerIndex];
-  if(!idea) return;
-  closeDinnerPlanner();
-  openMealModal({
-    name: idea.title,
-    type: 'Cena',
-    presetIngredients: idea.ingredients
-  });
-}
-
-/* ============================================================================
-   RENDERIZADO Y GESTIÓN DE DESPENSA Y COMIDAS
-   ============================================================================ */
+function recordsToItems(records){return Object.values(records||{}).filter(r=>r&&!r.deleted&&r.id&&r.name).map(r=>({id:r.id,name:r.name,quantity:Number.isFinite(Number(r.quantity))?Number(r.quantity):1,unit:r.unit||'ud',depleted:!!r.depleted,refQuantity:Number(r.refQuantity)>0?Number(r.refQuantity):null,minQuantity:(r.minQuantity!=null&&r.minQuantity!==''&&Number.isFinite(Number(r.minQuantity)))?Number(r.minQuantity):null,createdAt:Number(r.createdAt)||0,updatedAt:Number(r.updatedAt)||0}))}
 function render(){
 const listEl=document.getElementById('food-list'),emptyEl=document.getElementById('empty-state'),counterEl=document.getElementById('status-counter'),uncheckBtn=document.getElementById('uncheck-all-btn'),clearBtn=document.getElementById('clear-depleted-btn');if(!listEl)return;
 const available=items.filter(i=>!i.depleted).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0)),depleted=items.filter(i=>i.depleted).sort((a,b)=>(b.updatedAt||b.createdAt||0)-(a.updatedAt||a.createdAt||0)),sortedItems=[...available,...depleted];
@@ -570,10 +211,12 @@ listEl.innerHTML=sortedItems.map(item=>{const isDepleted=Boolean(item.depleted),
 <button type="button" onclick="editQuantity('${safeId}')" title="Editar cantidad" aria-label="Editar cantidad de ${safeName}" class="touch-target flex items-center justify-center rounded-xl text-slate-400 hover:text-blue-600 hover:bg-blue-50 active:bg-blue-50 transition shrink-0"><i class="ph ph-pencil-simple text-lg"></i></button>
 <button type="button" onclick="deleteItem('${safeId}')" title="Eliminar alimento" aria-label="Eliminar ${safeName}" class="touch-target flex items-center justify-center rounded-xl text-slate-300 hover:text-rose-500 hover:bg-rose-50 active:bg-rose-50 transition shrink-0 cursor-pointer"><i class="ph ph-trash text-lg"></i></button></div>`}).join('');renderMenus()
 }
-function editQuantity(id){
+function editQuantity(id,restock){
 const item=items.find(x=>x.id===id);if(!item)return;editingId=id;
-document.getElementById('edit-title').textContent='Editar '+item.name;
-document.getElementById('edit-qty').value=String(item.quantity);
+document.getElementById('edit-title').textContent=(restock?'Reponer ':'Editar ')+item.name;
+const refQ=getRef(item);
+document.getElementById('edit-qty').value=restock?(refQ>0?String(refQ):''):String(item.quantity);
+document.getElementById('edit-min').value=item.minQuantity!=null?String(item.minQuantity):'';
 const sel=document.getElementById('edit-unit');sel.value=['ud','unidad','g','kg','ml','L'].includes(item.unit)?item.unit:'ud';
 document.getElementById('edit-modal').classList.remove('hidden');
 setTimeout(()=>{const q=document.getElementById('edit-qty');q.focus();q.select()},50)
@@ -584,82 +227,129 @@ event.preventDefault();const item=items.find(x=>x.id===editingId);if(!item){clos
 const value=Number(String(document.getElementById('edit-qty').value).replace(',','.')),unit=document.getElementById('edit-unit').value;
 if(!Number.isFinite(value)||value<0){showToast('Introduce una cantidad válida (cero o más)');return}
 if(!['ud','unidad','g','kg','ml','L'].includes(unit)){showToast('Unidad no válida. Usa ud, g, kg, ml o L.');return}
-item.quantity=value;item.unit=unit;item.depleted=value===0;item.updatedAt=Date.now();closeEditModal();commitChange()
+const minRaw=String(document.getElementById('edit-min').value).trim().replace(',','.'),minValue=minRaw===''?null:Number(minRaw);
+if(minValue!==null&&(!Number.isFinite(minValue)||minValue<0)){showToast('El aviso de poco stock debe ser cero o más');return}
+const oldQ=Number(item.quantity)||0,unitChanged=unit!==item.unit;
+if(unitChanged)item.refQuantity=value>0?value:null;else if(value>oldQ)item.refQuantity=value;else if(!(Number(item.refQuantity)>0)&&oldQ>0)item.refQuantity=oldQ;
+item.minQuantity=minValue;item.quantity=value;item.unit=unit;item.depleted=value===0;item.updatedAt=Date.now();closeEditModal();commitChange()
 }
 
+/* Comidas: eliminar = archivar (current.menus[id].archived). Nunca se modifica current.records. */
+/* ---------- Lista de la compra ---------- */
+const AUTO_LOW_RATIO=0.25;
+function getRef(item){const r=Number(item.refQuantity);return r>0?r:(Number(item.quantity)||0)}
+function lowThreshold(item){
+if(item.minQuantity!=null&&Number.isFinite(Number(item.minQuantity)))return Number(item.minQuantity);
+const ref=getRef(item);let t=ref*AUTO_LOW_RATIO;
+if((item.unit==='ud'||item.unit==='unidad')&&ref>=2)t=Math.max(t,1);
+return t}
+function isLowStock(item){const q=Number(item.quantity);return !item.depleted&&q>0&&q<=lowThreshold(item)+1e-9}
+function shoppingItems(){return items.filter(i=>i.depleted||isLowStock(i)).sort((a,b)=>(a.depleted===b.depleted?0:(a.depleted?-1:1))||String(a.name).localeCompare(String(b.name),'es'))}
+function setBadge(id,n){const el=document.getElementById(id);if(!el)return;el.textContent=String(n);el.classList.toggle('hidden',n===0)}
+function renderShopping(){
+const list=shoppingItems(),el=document.getElementById('shop-list'),copyBtn=document.getElementById('copy-shop-btn');
+setBadge('badge-shop',list.length);setBadge('badge-meals',Object.keys(menus||{}).length);
+if(copyBtn)copyBtn.disabled=!list.length;if(!el)return;
+if(!list.length){el.innerHTML='<div class="text-center py-10"><div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-500 flex items-center justify-center text-2xl mx-auto mb-3"><i class="ph ph-check-circle"></i></div><p class="text-sm font-medium text-slate-700">No hay nada que comprar por ahora</p><p class="text-xs text-slate-400 mt-1">Aquí aparecerán los productos agotados o casi agotados.</p></div>';return}
+el.innerHTML=list.map(item=>{const depleted=!!item.depleted,safeId=escapeHTML(String(item.id)),safeName=escapeHTML(String(item.name)),unit=escapeHTML(item.unit||'ud');
+return `<div class="animate-row flex items-center gap-2 py-2.5"><div class="flex-1 min-w-0"><p class="text-base font-medium text-slate-800 truncate">${safeName}</p><p class="text-xs text-slate-500 mt-0.5">${depleted?'Sin existencias':`Quedan ${formatQuantity(item.quantity)} ${unit}`}</p></div><span class="shrink-0 text-[10px] font-semibold rounded-full px-2 py-1 ${depleted?'bg-rose-50 text-rose-600':'bg-amber-50 text-amber-700'}">${depleted?'Agotado':'Queda poco'}</span><button type="button" onclick="editQuantity('${safeId}',true)" aria-label="Marcar ${safeName} como comprado" class="px-3 min-h-[44px] rounded-xl bg-emerald-50 hover:bg-emerald-100 active:bg-emerald-100 text-emerald-700 text-xs font-semibold inline-flex items-center gap-1.5 shrink-0"><i class="ph ph-shopping-cart-simple text-base"></i><span>Comprado</span></button></div>`}).join('')
+}
+async function shareOrCopy(text,title,okMsg){
+if(navigator.share&&/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)){try{await navigator.share({title,text});return}catch(e){if(e&&e.name==='AbortError')return}}
+try{if(navigator.clipboard&&navigator.clipboard.writeText)await navigator.clipboard.writeText(text);else{const t=document.createElement('textarea');t.value=text;document.body.appendChild(t);t.select();document.execCommand('copy');t.remove()}showToast(okMsg)}catch(e){showToast('No se pudo copiar la lista')}
+}
+function copyShoppingList(){
+const list=shoppingItems();if(!list.length){showToast('La lista de la compra está vacía');return}
+const text='Lista de la compra\n'+list.map(i=>`- ${i.name} (${i.depleted?'agotado':'queda '+formatQuantity(i.quantity)+' '+(i.unit||'ud')})`).join('\n');
+shareOrCopy(text,'Lista de la compra','Lista de la compra copiada')
+}
+/* ---------- Pestañas ---------- */
+function setTab(tab){
+if(!['pantry','meals','shop'].includes(tab))tab='pantry';const main=document.getElementById('app-main');if(!main)return;
+main.dataset.tab=tab;document.querySelectorAll('[data-tab-btn]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tabBtn===tab)));
+try{sessionStorage.setItem('mi_despensa_tab',tab)}catch(e){}
+}
+function initTab(){let t='pantry';try{t=sessionStorage.getItem('mi_despensa_tab')||'pantry'}catch(e){}setTab(t)}
+
+let mealsView='active',editingMealId=null;
+function mealEntries(){return Object.entries(menus||{}).map(([id,m])=>({id,...m})).sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))||Number(b.createdAt||0)-Number(a.createdAt||0))}
+function mealDateLabel(m){return m.date?new Date(m.date+'T12:00:00').toLocaleDateString('es-ES',{day:'numeric',month:'short',year:'numeric'}):''}
+function mealIngredientsText(m){const ing=Array.isArray(m.ingredients)?m.ingredients:[];return ing.length?ing.map(x=>`${x.name}: ${formatQuantity(x.quantity)} ${x.unit}`).join(' · '):'Sin ingredientes descontados'}
+function setMealsView(view){mealsView=view==='archive'?'archive':'active';renderMenus()}
+function mealCardHTML(m,isArchive){
+const sid=escapeHTML(String(m.id)),name=escapeHTML(m.name||'Comida');
+const badge=isArchive?'<span class="text-[10px] font-medium text-slate-600 bg-slate-200 rounded-full px-2 py-1 shrink-0">Archivada</span>':'<span class="text-[10px] font-medium text-emerald-700 bg-emerald-50 rounded-full px-2 py-1 shrink-0">Registrada</span>';
+const check=isArchive?'':`<input type="checkbox" class="menu-select accent-rose-600 mt-1 shrink-0" data-menu-id="${sid}" aria-label="Seleccionar ${name}">`;
+const editBtn=`<button type="button" onclick="openMealEdit('${sid}')" class="px-3 min-h-[40px] rounded-xl bg-white border border-slate-200 hover:bg-slate-100 active:bg-slate-100 text-slate-700 text-xs font-semibold inline-flex items-center gap-1.5"><i class="ph ph-pencil-simple text-sm"></i><span>Editar</span></button>`;
+const archiveBtns=isArchive?`<button type="button" onclick="restoreMeal('${sid}')" class="px-3 min-h-[40px] rounded-xl bg-emerald-50 hover:bg-emerald-100 active:bg-emerald-100 text-emerald-700 text-xs font-semibold inline-flex items-center gap-1.5"><i class="ph ph-arrow-counter-clockwise text-sm"></i><span>Restaurar</span></button><button type="button" onclick="deleteMealForever('${sid}')" class="px-3 min-h-[40px] rounded-xl bg-rose-50 hover:bg-rose-100 active:bg-rose-100 text-rose-600 text-xs font-semibold inline-flex items-center gap-1.5"><i class="ph ph-trash text-sm"></i><span>Borrar definitivamente</span></button>`:'';
+return `<article class="rounded-2xl border border-slate-100 bg-slate-50/70 p-3"><div class="flex items-start gap-3">${check}<div class="flex-1 min-w-0"><div class="flex items-start justify-between gap-2"><div class="min-w-0"><p class="text-sm font-semibold text-slate-800 break-words">${name}</p><p class="text-[11px] text-slate-500">${escapeHTML(m.type||'Comida')} · ${escapeHTML(mealDateLabel(m))}</p></div>${badge}</div><p class="text-xs text-slate-600 mt-2 break-words leading-relaxed">${escapeHTML(mealIngredientsText(m))}</p><div class="flex flex-wrap gap-2 mt-3">${editBtn}${archiveBtns}</div></div></div></article>`}
 function renderMenus(){
+renderShopping();
+const all=mealEntries(),activeList=all.filter(m=>!m.archived),archiveList=all.filter(m=>m.archived);
+setBadge('badge-meals',activeList.length);setBadge('badge-meals-active',activeList.length);setBadge('badge-meals-archive',archiveList.length);
+document.querySelectorAll('[data-meals-view-btn]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.mealsViewBtn===mealsView)));
 const el=document.getElementById('menu-list');if(!el)return;
-const entries=Object.entries(menus||{}).map(([id,m])=>({id,...m})).sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))||Number(b.createdAt||0)-Number(a.createdAt||0));
-if(!entries.length){el.innerHTML='<p class="text-xs text-slate-400">Todavía no hay comidas registradas.</p>';return}
-el.innerHTML=`<div class="flex items-center justify-between gap-2 mb-3">
+const isArchive=mealsView==='archive',list=isArchive?archiveList:activeList;
+if(!list.length){el.innerHTML=`<p class="text-xs text-slate-400">${isArchive?'El historial está vacío. Las comidas que elimines del registro se guardarán aquí.':'Todavía no hay comidas registradas.'}</p>`;return}
+const header=isArchive?'<p class="text-xs text-slate-500 mb-3">Estas comidas ya no aparecen en el registro. Puedes editarlas, restaurarlas o borrarlas definitivamente.</p>':`<div class="flex items-center justify-between gap-2 mb-3">
 <label class="flex items-center gap-2 text-xs text-slate-500 cursor-pointer min-h-[44px]"><input type="checkbox" id="select-all-menus" class="accent-rose-600"> Seleccionar todos</label>
-<button type="button" id="delete-selected-menus" class="px-3 min-h-[44px] bg-rose-50 hover:bg-rose-100 active:bg-rose-100 text-rose-600 text-xs font-semibold rounded-xl transition inline-flex items-center gap-1.5"><i class="ph ph-trash"></i> <span>Eliminar<span class="hidden sm:inline"> seleccionados</span></span></button>
-</div>
-<div class="space-y-3">${entries.map(m=>{const ingredients=Array.isArray(m.ingredients)?m.ingredients:[],date=m.date?new Date(m.date+'T12:00:00').toLocaleDateString('es-ES',{day:'numeric',month:'short',year:'numeric'}):'';return `<article class="rounded-2xl border border-slate-100 bg-slate-50/70 p-3"><div class="flex items-start gap-3">
-<input type="checkbox" class="menu-select accent-rose-600 mt-1 shrink-0" data-menu-id="${escapeHTML(m.id)}" aria-label="Seleccionar ${escapeHTML(m.name||'comida')}">
-<div class="flex-1 min-w-0"><div class="flex items-start justify-between gap-2"><div class="min-w-0"><p class="text-sm font-semibold text-slate-800 break-words">${escapeHTML(m.name||'Comida')}</p><p class="text-[11px] text-slate-500">${escapeHTML(m.type||'Comida')} · ${escapeHTML(date)}</p></div><span class="text-[10px] font-medium text-emerald-700 bg-emerald-50 rounded-full px-2 py-1 shrink-0">Registrada</span></div>
-<p class="text-xs text-slate-600 mt-2 break-words leading-relaxed">${ingredients.length?ingredients.map(x=>`${escapeHTML(x.name)}: ${formatQuantity(x.quantity)} ${escapeHTML(x.unit)}`).join(' · '):'Sin ingredientes descontados'}</p></div></div></article>`}).join('')}</div>`;
+<button type="button" id="delete-selected-menus" class="px-3 min-h-[44px] bg-rose-50 hover:bg-rose-100 active:bg-rose-100 text-rose-600 text-xs font-semibold rounded-xl transition inline-flex items-center gap-1.5"><i class="ph ph-trash"></i> <span>Eliminar<span class="hidden sm:inline"> seleccionadas</span></span></button>
+</div>`;
+el.innerHTML=header+`<div class="space-y-3">${list.map(m=>mealCardHTML(m,isArchive)).join('')}</div>`;
+if(isArchive)return;
 const selectAll=document.getElementById('select-all-menus');
 selectAll.addEventListener('change',()=>document.querySelectorAll('.menu-select').forEach(box=>box.checked=selectAll.checked));
-document.getElementById('delete-selected-menus').addEventListener('click',deleteSelectedMenus);
-document.querySelectorAll('.menu-select').forEach(box=>box.addEventListener('change',()=>{const all=[...document.querySelectorAll('.menu-select')];selectAll.checked=all.length>0&&all.every(x=>x.checked);selectAll.indeterminate=all.some(x=>x.checked)&&!selectAll.checked}));
+document.getElementById('delete-selected-menus').addEventListener('click',archiveSelectedMeals);
+document.querySelectorAll('.menu-select').forEach(box=>box.addEventListener('change',()=>{const boxes=[...document.querySelectorAll('.menu-select')];selectAll.checked=boxes.length>0&&boxes.every(x=>x.checked);selectAll.indeterminate=boxes.some(x=>x.checked)&&!selectAll.checked}));
 }
-async function deleteSelectedMenus(){
-const selected=[...document.querySelectorAll('.menu-select:checked')].map(box=>box.dataset.menuId).filter(Boolean);
-if(!selected.length){showToast('Selecciona al menos un menú para eliminar');return}
-if(!confirm(`¿Eliminar ${selected.length} menú(s) seleccionado(s)?\n\nLos ingredientes permanecerán con sus cantidades actuales en la despensa.`))return;
-if(!databaseReady||!session.blobId){showToast('No hay conexión con Firebase');return}
+/* Modifica solo current.menus dentro de una transacción. No toca current.records (alimentos y cantidades). */
+async function updateMeals(mutator,okMsg,failMsg){
+if(!databaseReady||!session.blobId){showToast('No hay conexión con Firebase');return false}
 try{
 const roomRef=pantryRef.child(session.blobId);
-const result=await roomRef.transaction(current=>{
-if(!current)return;
-current.menus=current.menus||{};
-selected.forEach(id=>{delete current.menus[id]});
-current.updatedAt=Date.now();
-return current;
-},undefined,false);
-if(!result.committed){showToast('No se pudieron eliminar los menús');return}
-await pullFromCloud(true);showToast(`${selected.length} menú(s) eliminado(s). La despensa no ha cambiado.`);
-}catch(error){console.error('Error eliminando menús:',error);showToast('No se pudieron eliminar los menús')}
+const result=await roomRef.transaction(current=>{if(!current)return;current.menus=current.menus||{};if(mutator(current.menus)===false)return;current.updatedAt=Date.now();return current},undefined,false);
+if(!result.committed){showToast(failMsg);return false}
+await pullFromCloud(true);showToast(okMsg);return true
+}catch(error){console.error('Error actualizando comidas:',error);showToast(failMsg);return false}
 }
-
-function openMealModal(prefill = null){
-  const modal=document.getElementById('meal-modal'),date=document.getElementById('meal-date'),today=new Date();
-  date.value=`${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-${String(today.getDate()).padStart(2,'0')}`;
-  
-  const nameInput = document.getElementById('meal-name');
-  const typeSelect = document.getElementById('meal-type');
-  nameInput.value = prefill?.name || '';
-  typeSelect.value = prefill?.type || 'Comida';
-
-  const presetMap = new Map();
-  if(prefill && Array.isArray(prefill.presetIngredients)){
-    prefill.presetIngredients.forEach(p => presetMap.set(String(p.id), Number(p.quantity)));
-  }
-
-  const available=items.filter(x=>!x.depleted&&Number(x.quantity)>0),list=document.getElementById('meal-ingredients');
-  if(!available.length){
-    list.innerHTML='<p class="text-xs text-slate-400 p-2">No hay alimentos disponibles. Añade alimentos a la despensa primero.</p>';
-  } else {
-    // Si hay ingredientes preseleccionados, los mostramos primero para facilitar la revisión
-    const sortedAvailable = [...available].sort((a,b) => (presetMap.has(b.id) ? 1 : 0) - (presetMap.has(a.id) ? 1 : 0));
-    list.innerHTML=sortedAvailable.map(x=>{
-      const isChecked = presetMap.has(x.id);
-      const defaultQty = isChecked ? Math.min(Number(x.quantity), presetMap.get(x.id)) : Math.min(Number(x.quantity), 1);
-      return `<label class="flex items-center gap-2.5 rounded-lg px-2 py-2 min-h-[48px] ${isChecked ? 'bg-indigo-50/60' : 'hover:bg-slate-50 active:bg-slate-50'}">
-        <input type="checkbox" class="meal-check accent-blue-600 shrink-0" value="${escapeHTML(x.id)}" ${isChecked ? 'checked' : ''}>
-        <span class="flex-1 min-w-0 text-sm sm:text-xs text-slate-700 leading-tight">
-          <span class="block truncate font-medium">${escapeHTML(x.name)}</span>
-          <span class="block text-[11px] text-slate-400">Disponible: ${formatQuantity(x.quantity)} ${escapeHTML(x.unit)}</span>
-        </span>
-        <input type="number" inputmode="decimal" class="meal-qty w-20 px-2 py-2 border border-slate-200 bg-white rounded-lg text-base sm:text-xs text-center" data-id="${escapeHTML(x.id)}" min="0.001" max="${Number(x.quantity)}" step="any" value="${defaultQty}" aria-label="Cantidad utilizada de ${escapeHTML(x.name)}">
-        <span class="text-[11px] text-slate-400 w-8 shrink-0">${escapeHTML(x.unit)}</span>
-      </label>`;
-    }).join('');
-  }
-  modal.classList.remove('hidden');
+async function archiveSelectedMeals(){
+const selected=[...document.querySelectorAll('.menu-select:checked')].map(box=>box.dataset.menuId).filter(Boolean);
+if(!selected.length){showToast('Selecciona al menos una comida');return}
+if(!confirm(`¿Eliminar ${selected.length} comida(s) del registro?\n\nSe guardarán en el Historial y podrás verlas, editarlas o restaurarlas. La despensa no cambia.`))return;
+const now=Date.now();
+await updateMeals(ms=>{selected.forEach(id=>{if(ms[id]){ms[id].archived=true;ms[id].archivedAt=now}})},`${selected.length} comida(s) guardada(s) en el Historial`,'No se pudieron archivar las comidas')
 }
-
+async function restoreMeal(id){
+await updateMeals(ms=>{if(!ms[id])return false;ms[id].archived=false;ms[id].archivedAt=null},'Comida restaurada en el registro','No se pudo restaurar la comida')
+}
+async function deleteMealForever(id){
+const m=(menus||{})[id];if(!m)return;
+if(!confirm(`¿Borrar definitivamente «${m.name||'esta comida'}»?\n\nEsta acción no se puede deshacer.`))return;
+await updateMeals(ms=>{if(!ms[id])return false;delete ms[id]},'Comida borrada definitivamente','No se pudo borrar la comida')
+}
+function openMealEdit(id){
+const m=(menus||{})[id];if(!m)return;editingMealId=id;
+document.getElementById('me-name').value=m.name||'';
+document.getElementById('me-date').value=m.date||'';
+const type=document.getElementById('me-type');type.value=['Comida','Cena','Desayuno','Otro'].includes(m.type)?m.type:'Otro';
+document.getElementById('me-ingredients').textContent=mealIngredientsText(m);
+document.getElementById('meal-edit-modal').classList.remove('hidden')
+}
+function closeMealEditModal(){const modal=document.getElementById('meal-edit-modal');if(modal)modal.classList.add('hidden');editingMealId=null}
+async function saveMealEdit(event){
+event.preventDefault();const id=editingMealId;if(!id)return;
+const name=document.getElementById('me-name').value.trim(),date=document.getElementById('me-date').value,type=document.getElementById('me-type').value;
+if(!name||!date){showToast('Completa el nombre y la fecha');return}
+const now=Date.now(),ok=await updateMeals(ms=>{if(!ms[id])return false;ms[id].name=name;ms[id].date=date;ms[id].type=type;ms[id].editedAt=now},'Comida actualizada','No se pudo guardar la comida');
+if(ok)closeMealEditModal()
+}
+function openMealModal(){
+const modal=document.getElementById('meal-modal'),date=document.getElementById('meal-date'),today=new Date();date.value=`${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-${String(today.getDate()).padStart(2,'0')}`;
+const available=items.filter(x=>!x.depleted&&Number(x.quantity)>0),list=document.getElementById('meal-ingredients');
+if(!available.length)list.innerHTML='<p class="text-xs text-slate-400 p-2">No hay alimentos disponibles. Añade alimentos a la despensa primero.</p>';
+else list.innerHTML=available.map(x=>`<label class="flex items-center gap-2.5 rounded-lg px-2 py-2 min-h-[48px] hover:bg-slate-50 active:bg-slate-50"><input type="checkbox" class="meal-check accent-blue-600 shrink-0" value="${escapeHTML(x.id)}"><span class="flex-1 min-w-0 text-sm sm:text-xs text-slate-700 leading-tight"><span class="block truncate">${escapeHTML(x.name)}</span><span class="block text-[11px] text-slate-400">Disponible: ${formatQuantity(x.quantity)} ${escapeHTML(x.unit)}</span></span><input type="number" inputmode="decimal" class="meal-qty w-20 px-2 py-2 border border-slate-200 rounded-lg text-base sm:text-xs text-center" data-id="${escapeHTML(x.id)}" min="0.001" max="${Number(x.quantity)}" step="any" value="${Math.min(Number(x.quantity),1)}" aria-label="Cantidad utilizada de ${escapeHTML(x.name)}"><span class="text-[11px] text-slate-400 w-8 shrink-0">${escapeHTML(x.unit)}</span></label>`).join('');
+modal.classList.remove('hidden')
+}
 function closeMealModal(){document.getElementById('meal-modal').classList.add('hidden')}
 async function saveMeal(event){
 event.preventDefault();if(!databaseReady||!session.blobId){showToast('No hay conexión con Firebase');return}
@@ -668,7 +358,7 @@ if(!name||!date){showToast('Completa el nombre y la fecha');return}if(!selected.
 const uses=[];for(const check of selected){const item=items.find(x=>x.id===check.value),input=document.querySelector(`.meal-qty[data-id="${CSS.escape(check.value)}"]`),qty=Number(String(input?.value||'').replace(',','.'));if(!item||!Number.isFinite(qty)||qty<=0||qty>Number(item.quantity)+1e-9){showToast(`Revisa la cantidad de ${item?.name||'un ingrediente'}`);return}uses.push({id:item.id,name:item.name,quantity:qty,unit:item.unit})}
 const now=Date.now(),menuId=pantryRef.child(session.blobId).child('menus').push().key,roomRef=pantryRef.child(session.blobId);
 try{const result=await roomRef.transaction(current=>{if(!current)return;current.records=current.records||{};current.menus=current.menus||{};for(const use of uses){const record=current.records[use.id];if(!record||record.deleted||record.depleted)return;const availableQty=Number.isFinite(Number(record.quantity))?Number(record.quantity):1;if(use.quantity>availableQty+1e-9)return}
-for(const use of uses){const record=current.records[use.id],availableQty=Number.isFinite(Number(record.quantity))?Number(record.quantity):1,remaining=Math.max(0,Number((availableQty-use.quantity).toFixed(6)));record.quantity=remaining;record.depleted=remaining<=1e-9;record.updatedAt=now}
+for(const use of uses){const record=current.records[use.id],availableQty=Number.isFinite(Number(record.quantity))?Number(record.quantity):1,remaining=Math.max(0,Number((availableQty-use.quantity).toFixed(6)));if(!(Number(record.refQuantity)>0))record.refQuantity=availableQty;record.quantity=remaining;record.depleted=remaining<=1e-9;record.updatedAt=now}
 current.menus[menuId]={name,date,type,ingredients:uses,createdAt:now};current.updatedAt=now;return current},undefined,false);
 if(!result.committed){showToast('No se pudo registrar: revisa que los ingredientes sigan disponibles');return}
 closeMealModal();document.getElementById('meal-form').reset();await pullFromCloud(true);showToast('Comida registrada y cantidades descontadas')
@@ -682,7 +372,7 @@ roomRef.on('value',realtimeListener,error=>{console.error('Error de escucha Fire
 async function pushToCloud(){
 if(!databaseReady||!session.blobId){setSyncStatus('offline','Configura Firebase para sincronizar');return}if(isWriting){pendingPush=true;return}isWriting=true;setSyncStatus('syncing');
 try{const baseById=new Map(baseItems.map(x=>[String(x.id),x])),currentById=new Map(items.map(x=>[String(x.id),x])),changes={};for(const[id,current]of currentById){const before=baseById.get(id);if(!before||JSON.stringify(before)!==JSON.stringify(current))changes[id]={...current,deleted:false}}for(const[id,before]of baseById){if(!currentById.has(id))changes[id]={...before,deleted:true,updatedAt:Date.now()}}
-const roomRef=pantryRef.child(session.blobId);await roomRef.transaction(current=>{current=current||{code:session.code,records:{},updatedAt:0};current.records=current.records||{};Object.entries(changes).forEach(([id,incoming])=>{const existing=current.records[id];if(!existing||(Number(incoming.updatedAt)||0)>=(Number(existing.updatedAt)||0))current.records[id]=incoming});current.code=session.code;current.updatedAt=Date.now();return current},undefined,false);setSyncStatus('synced')
+const roomRef=pantryRef.child(session.blobId);await roomRef.transaction(current=>{current=current||{code:session.code,records:{},menus:Object.assign({},menus||{}),updatedAt:0};current.records=current.records||{};Object.entries(changes).forEach(([id,incoming])=>{const existing=current.records[id];if(!existing||(Number(incoming.updatedAt)||0)>=(Number(existing.updatedAt)||0))current.records[id]=incoming});current.code=session.code;current.updatedAt=Date.now();return current},undefined,false);setSyncStatus('synced')
 }catch(error){console.error('Error al guardar en Firebase:',error);const detail=error&&(error.code||error.message)?(error.code||error.message):'Error desconocido';setSyncStatus('offline','No se pudo sincronizar: '+detail);showToast('No se pudo guardar en Firebase: '+detail)}
 finally{isWriting=false;if(pendingPush){pendingPush=false;pushToCloud()}}
 }
@@ -693,14 +383,15 @@ catch(error){console.error('Error al leer Firebase:',error);const detail=error&&
 function commitChange(){const now=Date.now();items=items.map(item=>({...item,updatedAt:item.updatedAt||now}));saveLocalState(items,now);render();pushToCloud()}
 function addItem(){
 const input=document.getElementById('food-input');if(!input)return;const name=input.value.trim();if(!name)return;const quantityInput=document.getElementById('food-quantity'),quantity=Number(String(quantityInput.value||'1').replace(',','.')),unit=document.getElementById('food-unit').value||'ud';
-if(!Number.isFinite(quantity)||quantity<=0){showToast('Introduce una cantidad mayor que cero');quantityInput.focus();return}input.value='';quantityInput.value='1';input.focus();const now=Date.now();items=[{id:'item-'+now+'-'+Math.random().toString(36).slice(2,8),name,quantity,unit,depleted:false,createdAt:now,updatedAt:now},...items];commitChange()
+if(!Number.isFinite(quantity)||quantity<=0){showToast('Introduce una cantidad mayor que cero');quantityInput.focus();return}input.value='';quantityInput.value='1';input.focus();const now=Date.now();items=[{id:'item-'+now+'-'+Math.random().toString(36).slice(2,8),name,quantity,unit,refQuantity:quantity,depleted:false,createdAt:now,updatedAt:now},...items];commitChange()
 }
-function toggleItem(id){const idx=items.findIndex(i=>i.id===id);if(idx===-1)return;const item=items[idx];if(item.depleted&&Number(item.quantity)<=0){showToast('Este alimento está agotado. Usa el lápiz para añadir existencias.');return}items[idx]={...item,depleted:!item.depleted,quantity:item.depleted?Number(item.quantity):0,updatedAt:Date.now()};commitChange()}
+function toggleItem(id){const idx=items.findIndex(i=>i.id===id);if(idx===-1)return;const item=items[idx];if(item.depleted&&Number(item.quantity)<=0){showToast('Este alimento está agotado. Usa el lápiz para añadir existencias.');return}items[idx]={...item,depleted:!item.depleted,quantity:item.depleted?Number(item.quantity):0,refQuantity:Number(item.refQuantity)>0?Number(item.refQuantity):(Number(item.quantity)>0?Number(item.quantity):null),updatedAt:Date.now()};commitChange()}
 function deleteItem(id){items=items.filter(i=>i.id!==id);commitChange()}
 function uncheckAll(){const restockable=items.some(i=>i.depleted&&Number(i.quantity)>0);if(!restockable){showToast('No hay alimentos gastados con existencias para reactivar. Añade o edita sus cantidades.');return}const now=Date.now();items=items.map(i=>i.depleted&&Number(i.quantity)>0?{...i,depleted:false,updatedAt:now}:i);commitChange()}
 function clearDepleted(){if(!items.some(i=>i.depleted))return;items=items.filter(i=>!i.depleted);commitChange()}
 function getShareableUrl(){try{const u=new URL(window.location.href);u.searchParams.set('despensa',session.code);if(session.blobId)u.searchParams.set('id',session.blobId);return u.toString()}catch(e){return`${session.code}${session.blobId?':'+session.blobId:''}`}}
 async function copyShareLink(){if(!session.blobId)saveSession({code:session.code,blobId:generateRoomId()});if(databaseReady)await pushToCloud();const shareUrl=getShareableUrl();
+/* En móvil, si está disponible, se usa el menú nativo de compartir */
 if(navigator.share&&/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)){try{await navigator.share({title:'Mi Despensa',text:'Despensa '+session.code,url:shareUrl});return}catch(e){if(e&&e.name==='AbortError')return}}
 try{if(navigator.clipboard&&navigator.clipboard.writeText)await navigator.clipboard.writeText(shareUrl);else{const temp=document.createElement('input');temp.value=shareUrl;document.body.appendChild(temp);temp.select();document.execCommand('copy');temp.remove()}showToast(`Enlace de ${session.code} copiado`)}catch(e){showToast('No se pudo copiar. Copia el enlace de la barra del navegador.')}}
 function openRoomModal(){const modal=document.getElementById('room-modal'),input=document.getElementById('room-input');input.value=getShareableUrl();modal.classList.remove('hidden');input.focus();input.select()}
@@ -713,17 +404,20 @@ if(!nextCode&&!nextBlobId){showToast('Enlace o identificador de despensa no vál
 if(realtimeListener&&pantryRef&&session.blobId)pantryRef.child(session.blobId).off('value',realtimeListener);saveSession({code:nextCode||generateRandomCode(),blobId:nextBlobId||generateRoomId()});items=[];baseItems=[];cloudRecords={};menus={};render();if(databaseReady){setSyncStatus('syncing');startRealtimeSync();await pullFromCloud(true)}else setSyncStatus('offline','Configura Firebase para conectar dispositivos');showToast(`Conectado a ${session.code}`)
 }
 async function bootApp(){resolveInitialSession();items=loadLocalState();if(!session.blobId)saveSession({code:session.code,blobId:generateRoomId()});render();setSyncStatus('syncing','Conectando con Firebase...');const connected=await initializeFirebase();if(connected){startRealtimeSync();await pullFromCloud(true)}else setSyncStatus('offline','Revisa la configuración de Firebase')}
-bootApp();
+initTab();bootApp();
 document.getElementById('add-form').addEventListener('submit',e=>{e.preventDefault();addItem()});
 document.getElementById('meal-form').addEventListener('submit',saveMeal);
 document.getElementById('edit-form').addEventListener('submit',saveEdit);
+document.getElementById('meal-edit-form').addEventListener('submit',saveMealEdit);
 document.getElementById('room-form').addEventListener('submit',async e=>{e.preventDefault();const val=document.getElementById('room-input').value;closeRoomModal();await connectToInput(val)});
-[['dinner-modal',closeDinnerPlanner],['meal-modal',closeMealModal],['edit-modal',closeEditModal],['room-modal',closeRoomModal]].forEach(([id,fn])=>{const el=document.getElementById(id);el.addEventListener('click',e=>{if(e.target===el)fn()})});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeDinnerPlanner();closeMealModal();closeEditModal();closeRoomModal()}});
+/* Cerrar hojas/modales al tocar el fondo oscuro o pulsar Escape */
+[['meal-modal',closeMealModal],['meal-edit-modal',closeMealEditModal],['edit-modal',closeEditModal],['room-modal',closeRoomModal]].forEach(([id,fn])=>{const el=document.getElementById(id);el.addEventListener('click',e=>{if(e.target===el)fn()})});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeMealModal();closeMealEditModal();closeEditModal();closeRoomModal()}});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)pullFromCloud(true)});
-window.addEventListener('storage',e=>{if(e.key===getStorageKey()&&e.newValue){try{const parsed=JSON.parse(e.newValue);if(parsed&&Array.isArray(parsed.items)){items=parsed.items;lastUpdatedAt=Number(parsed.updatedAt)||lastUpdatedAt;render()}}catch(err){}}});
+window.addEventListener('storage',e=>{if(e.key===getStorageKey()&&e.newValue){try{const parsed=JSON.parse(e.newValue);if(parsed&&Array.isArray(parsed.items)){items=parsed.items;if(parsed.menus&&typeof parsed.menus==='object'&&!Array.isArray(parsed.menus))menus=parsed.menus;lastUpdatedAt=Number(parsed.updatedAt)||lastUpdatedAt;render()}}catch(err){}}});
 </script>
 </body>
 </html>
+
 
 
